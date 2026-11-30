@@ -304,6 +304,7 @@ def nilaiUrut(item, kunci):
 
 
 def urutkanData(data, kunci, menurun=False):
+    hasil=list(data)
     n = len(hasil)
     for i in range(n - 1):
         idxTerpilih = i

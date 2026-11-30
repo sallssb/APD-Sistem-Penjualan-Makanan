@@ -1,8 +1,9 @@
+from ast import While
 from datetime import datetime
 
 from utils import (
-    tampilkanHeader, bersihkanLayar, cetakTabel, formatRupiah,
-    pilih, konfirmasi, tekanEnter,
+    inputTeks, tampilkanHeader, bersihkanLayar, cetakTabel, formatRupiah,
+    pilih, konfirmasi, tekanEnter, validatorAngka
 )
 from menuMakanan import pilihKodeMenu
 
@@ -10,8 +11,6 @@ aturanDiskon = ((100000, 10), (50000, 5))
 tipePesanan = ("Makan di tempat", "Bawa pulang")
 metodeBayar = ("Tunai", "QRIS", "Transfer")
 kelipatanUang = (5000, 10000, 50000, 100000)
-maksJumlahSekaliPilih = 10
-
 
 def susunItem(menu, keranjang):
     items = []
@@ -103,13 +102,17 @@ def tambahKeKeranjang(menu, keranjang):
         return
 
     sisa = menu[kode]["stok"] - keranjang.get(kode, 0)
-    batas = min(sisa, maksJumlahSekaliPilih)
-    jumlah = pilih(f"Jumlah '{menu[kode]['nama']}' (sisa stok {sisa})",
-                   [(str(n), n) for n in range(1, batas + 1)])
-    if jumlah is None:
-        return
+    while True:
+        teks = inputTeks(f"Jumlah '{menu[kode]['nama']}' (1-{sisa})", validatorAngka(1))
+        if teks is None:
+            return
 
-    keranjang[kode] = keranjang.get(kode, 0) + jumlah
+        jumlah = int(teks)
+        if jumlah <= sisa:
+            keranjang[kode] = keranjang.get(kode, 0) + jumlah
+            return
+
+        print(f"Jumlah melebihi sisa stok. (Maksimal {sisa}).")
 
 
 def hapusDariKeranjang(menu, keranjang):
