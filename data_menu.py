@@ -100,25 +100,28 @@ def tambah_menu(daftar_menu):
 
 
 def lihat_menu(daftar_menu):
-    bersihkan_layar()
-    tampilkan_judul("Daftar Menu")
-    if not daftar_menu:
-        menu_masih_kosong()
-        return
+    while True:
+        bersihkan_layar()
+        tampilkan_judul("Daftar Menu")
+        if not daftar_menu:
+            menu_masih_kosong()
+            return
 
-    tampilkan_tabel_menu(list(daftar_menu.items()))
-    total_stok = sum(info["stok"] for info in daftar_menu.values())
-    jumlah_menipis = sum(1 for info in daftar_menu.values()
-                         if status_stok(info["stok"]) == "Menipis")
-    jumlah_habis = sum(1 for info in daftar_menu.values()
-                       if status_stok(info["stok"]) == "Habis")
-    print(f"Jumlah jenis menu : {len(daftar_menu)}")
-    print(f"Total stok        : {total_stok} porsi")
-    if jumlah_menipis:
-        pesan_peringatan(f"{jumlah_menipis} menu stoknya mulai menipis.", spasi=False)
-    if jumlah_habis:
-        pesan_peringatan(f"{jumlah_habis} menu lagi habis.", spasi=False)
-    tunggu_enter()
+        tampilkan_tabel_menu(list(daftar_menu.items()))
+        total_stok = sum(info["stok"] for info in daftar_menu.values())
+        jumlah_menipis = sum(1 for info in daftar_menu.values()
+                             if status_stok(info["stok"]) == "Menipis")
+        jumlah_habis = sum(1 for info in daftar_menu.values()
+                           if status_stok(info["stok"]) == "Habis")
+        print(f"Jumlah jenis menu : {len(daftar_menu)}")
+        print(f"Total stok        : {total_stok} porsi")
+        if jumlah_menipis:
+            pesan_peringatan(f"{jumlah_menipis} menu stoknya mulai menipis.", spasi=False)
+        if jumlah_habis:
+            pesan_peringatan(f"{jumlah_habis} menu lagi habis.", spasi=False)
+        if pilih_menu("Mau ngapain, Kak?", ["Urutkan Menu"]) is None:
+            return
+        urutkan_menu(daftar_menu)
 
 
 def ubah_menu(daftar_menu):

@@ -5,7 +5,7 @@ from alat import (
 )
 from data_menu import (
     buat_data_awal, tambah_menu, lihat_menu, ubah_menu,
-    hapus_menu, cari_menu, urutkan_menu,
+    hapus_menu, cari_menu,
 )
 from transaksi import menu_transaksi
 from laporan import menu_laporan
@@ -54,7 +54,6 @@ def buka_menu(peran, daftar_menu, riwayat_transaksi):
         fitur = {
             "Lihat Daftar Menu": lambda: lihat_menu(daftar_menu),
             "Cari Menu": lambda: cari_menu(daftar_menu),
-            "Urutkan Menu": lambda: urutkan_menu(daftar_menu),
             "Pesan & Bayar": lambda: menu_transaksi(daftar_menu, riwayat_transaksi),
         }
     elif peran == "Admin":
@@ -64,7 +63,6 @@ def buka_menu(peran, daftar_menu, riwayat_transaksi):
             "Ubah Menu": lambda: ubah_menu(daftar_menu),
             "Hapus Menu": lambda: hapus_menu(daftar_menu),
             "Cari Menu": lambda: cari_menu(daftar_menu),
-            "Urutkan Menu": lambda: urutkan_menu(daftar_menu),
             "Laporan Penjualan": lambda: menu_laporan(daftar_menu, riwayat_transaksi),
         }
     else:
