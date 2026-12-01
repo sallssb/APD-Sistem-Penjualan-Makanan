@@ -80,7 +80,7 @@ def cetakStruk(trx):
     ringkasan = [
         ["Subtotal", formatRupiah(trx["subtotal"])],
         [f"Diskon ({trx['diskonPersen']}%)", "- " + formatRupiah(trx["diskon"])],
-        ["TOTAL", formatRupiah(trx["total"])],
+        ["Total", formatRupiah(trx["total"])],
         ["Bayar", formatRupiah(trx["bayar"])],
         ["Kembalian", formatRupiah(trx["kembali"])],
     ]

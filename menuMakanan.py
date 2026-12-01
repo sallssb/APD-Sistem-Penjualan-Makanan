@@ -107,8 +107,6 @@ def tampilkanMenu(menu):
     else:
         tampilkanTabelMenu(list(menu.items()))
         totalItem = sum(info["stok"] for info in menu.values())
-        print(f"Jumlah jenis menu : {len(menu)}")
-        print(f"Total stok        : {totalItem}")
     tekanEnter()
 
 

@@ -10,8 +10,8 @@ from laporan import laporanPenjualan
 
 
 akun = {
-    "admin": {"password": "admin046", "peran": "Admin"},
-    "user": {"password": "user046", "peran": "User"},
+    "admin": {"password": "admin123", "peran": "Admin"},
+    "user": {"password": "user123", "peran": "User"},
 }
 
 
@@ -39,7 +39,6 @@ def bukaMenu(peran, menu, riwayat):
         fitur = {
             "Pilihan Menu": lambda: tampilkanMenu(menu),
             "Cari Menu": lambda: cariMenu(menu),
-            "Urutkan Menu": lambda: urutkanMenu(menu),
             "Transaksi Penjualan": lambda: transaksiPenjualan(menu, riwayat),
         }
     elif peran == "Admin":
