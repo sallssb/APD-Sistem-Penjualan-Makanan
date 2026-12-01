@@ -48,8 +48,8 @@ warung-sanrio/
 Butuh Python 3.8 atau lebih baru.
 
 ```bash
-git clone https://github.com/<username>/warung-sanrio.git
-cd warung-sanrio
+git clone https://github.com/sallssb/APD-Sistem-Penjualan-Makanan.git
+cd APD-Sistem-Penjualan-Makanan
 pip install -r requirements.txt
 python main.py
 ```
