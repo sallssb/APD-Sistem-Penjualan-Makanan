@@ -13,8 +13,8 @@ from laporan import menu_laporan
 maks_percobaan_login = 3
 
 akun = {
-    "admin": {"password": "admin046", "peran": "Admin"},
-    "user": {"password": "user046", "peran": "User"},
+    "admin": {"password": "admin123", "peran": "Admin"},
+    "user": {"password": "user123", "peran": "User"},
 }
 
 
