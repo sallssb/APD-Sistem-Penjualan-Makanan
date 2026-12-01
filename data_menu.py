@@ -3,29 +3,24 @@ from alat import (
     pilih_menu, tanya_ya_tidak, minta_teks, minta_angka, tunggu_enter,
     petunjuk_batal, pesan_sukses, pesan_gagal, pesan_info, pesan_peringatan,
     hijau, kuning, merah,
-    cek_kode_baru, cek_nama_baru, cek_tidak_kosong,
+    cek_nama_baru, cek_tidak_kosong,
 )
 
-daftar_kategori = ("Makanan", "Minuman", "Snack", "Dessert")   
+daftar_kategori = ("Makanan", "Minuman", "Snack", "Dessert")
 batas_stok_menipis = 5
-rentang_harga = (
-    ("Murah (di bawah Rp 10.000)", 0, 9999),
-    ("Sedang (Rp 10.000 - Rp 20.000)", 10000, 20000),
-    ("Mahal (di atas Rp 20.000)", 20001, 1_000_000_000),
-)
-kolom_menu = ["No", "Kode", "Nama Menu", "Kategori", "Harga", "Stok", "Status"]
+kolom_menu = ["No", "Nama Menu", "Kategori", "Harga", "Stok", "Status"]
 
 
 def buat_data_awal():
     return {
-        "M001": {"nama": "Nasi Goreng", "kategori": "Makanan", "harga": 15000, "stok": 20},
-        "M002": {"nama": "Mie Ayam", "kategori": "Makanan", "harga": 13000, "stok": 15},
-        "M003": {"nama": "Ayam Geprek", "kategori": "Makanan", "harga": 18000, "stok": 12},
-        "M004": {"nama": "Es Teh Manis", "kategori": "Minuman", "harga": 5000, "stok": 40},
-        "M005": {"nama": "Jus Alpukat", "kategori": "Minuman", "harga": 12000, "stok": 3},
-        "M006": {"nama": "Kentang Goreng", "kategori": "Snack", "harga": 10000, "stok": 25},
-        "M007": {"nama": "Pisang Coklat", "kategori": "Dessert", "harga": 8000, "stok": 0},
-        "M008": {"nama": "Es Krim Vanila", "kategori": "Dessert", "harga": 9000, "stok": 18},
+        1: {"nama": "Nasi Goreng", "kategori": "Makanan", "harga": 15000, "stok": 20},
+        2: {"nama": "Mie Ayam", "kategori": "Makanan", "harga": 13000, "stok": 15},
+        3: {"nama": "Ayam Geprek", "kategori": "Makanan", "harga": 18000, "stok": 12},
+        4: {"nama": "Es Teh Manis", "kategori": "Minuman", "harga": 5000, "stok": 40},
+        5: {"nama": "Jus Alpukat", "kategori": "Minuman", "harga": 12000, "stok": 3},
+        6: {"nama": "Kentang Goreng", "kategori": "Snack", "harga": 10000, "stok": 25},
+        7: {"nama": "Pisang Coklat", "kategori": "Dessert", "harga": 8000, "stok": 0},
+        8: {"nama": "Es Krim Vanila", "kategori": "Dessert", "harga": 9000, "stok": 18},
     }
 
 
@@ -48,9 +43,9 @@ def status_berwarna(stok):
 
 def tampilkan_tabel_menu(data, judul="Daftar Menu"):
     baris = []
-    for nomor, (kode, info) in enumerate(data, start=1):
+    for nomor, info in data:
         baris.append([
-            nomor, kode, info["nama"], info["kategori"],
+            nomor, info["nama"], info["kategori"],
             format_rupiah(info["harga"]), info["stok"], status_berwarna(info["stok"]),
         ])
     cetak_tabel(judul, kolom_menu, baris, kolom_kanan=("No", "Harga", "Stok"))
@@ -63,7 +58,7 @@ def pilih_kode_menu(daftar_menu, pertanyaan):
     pilihan = []
     for kode, info in daftar_menu.items():
         stok = f"stok {info['stok']}" if info["stok"] > 0 else "habis"
-        label = (f"{kode} | {info['nama']:<{nama_terpanjang}} | "
+        label = (f"{kode:>2}. {info['nama']:<{nama_terpanjang}} | "
                  f"{format_rupiah(info['harga']):>10} | {stok}")
         pilihan.append((label, kode))
     return pilih_menu(pertanyaan, pilihan, label_kembali="Batal")
@@ -78,11 +73,6 @@ def tambah_menu(daftar_menu):
     bersihkan_layar()
     tampilkan_judul("Tambah Menu Baru")
     petunjuk_batal()
-
-    kode = minta_teks("Kode menu (contoh: M009)", cek_kode_baru(daftar_menu))
-    if kode is None:
-        return
-    kode = kode.upper()
 
     nama = minta_teks("Nama menu", cek_nama_baru(daftar_menu))
     if nama is None:
@@ -101,10 +91,11 @@ def tambah_menu(daftar_menu):
     if stok is None:
         return
 
-    daftar_menu[kode] = {"nama": nama, "kategori": kategori, "harga": harga, "stok": stok}
-    pesan_sukses(f"Siap! '{nama}' sudah masuk daftar menu.")
+    nomor = max(daftar_menu, default=0) + 1
+    daftar_menu[nomor] = {"nama": nama, "kategori": kategori, "harga": harga, "stok": stok}
+    pesan_sukses(f"Siap! '{nama}' sudah masuk daftar menu dengan nomor {nomor}.")
     print()
-    tampilkan_tabel_menu([(kode, daftar_menu[kode])], "Menu Baru")
+    tampilkan_tabel_menu([(nomor, daftar_menu[nomor])], "Menu Baru")
     tunggu_enter()
 
 
@@ -232,41 +223,9 @@ def hapus_menu(daftar_menu):
 def cari_kata_kunci(daftar_menu, kata):
     kata = kata.lower()
     hasil = []
-    for kode, info in daftar_menu.items():
-        if kata in kode.lower() or kata in info["nama"].lower():
-            hasil.append((kode, info))
-    return hasil
-
-
-def cari_kategori(daftar_menu, kategori):
-    hasil = []
-    for kode, info in daftar_menu.items():
-        if info["kategori"] == kategori:
-            hasil.append((kode, info))
-    return hasil
-
-
-def cari_harga(daftar_menu, harga_min, harga_maks):
-    hasil = []
-    for kode, info in daftar_menu.items():
-        if harga_min <= info["harga"] <= harga_maks:
-            hasil.append((kode, info))
-    return hasil
-
-
-def cari_status(daftar_menu, status):
-    hasil = []
-    for kode, info in daftar_menu.items():
-        if status_stok(info["stok"]) == status:
-            hasil.append((kode, info))
-    return hasil
-
-
-def cari_huruf_awal(daftar_menu, huruf):
-    hasil = []
-    for kode, info in daftar_menu.items():
-        if info["nama"].upper().startswith(huruf):
-            hasil.append((kode, info))
+    for nomor, info in daftar_menu.items():
+        if kata in info["nama"].lower() or kata == str(nomor):
+            hasil.append((nomor, info))
     return hasil
 
 
@@ -277,61 +236,15 @@ def cari_menu(daftar_menu):
         menu_masih_kosong()
         return
 
-    cara = pilih_menu("Mau cari lewat apa?", [
-        ("Ketik nama atau kode", "kata"),
-        ("Huruf awal nama", "huruf"),
-        ("Kategori", "kategori"),
-        ("Rentang harga", "harga"),
-        ("Status stok", "status"),
-    ], "Batal")
-    if cara is None:
+    petunjuk_batal()
+    kata = minta_teks("Ketik nama atau nomor menu", cek_tidak_kosong("Kata kunci"))
+    if kata is None:
         return
-    print()
 
-    hasil = []
-    judul = "Hasil Pencarian"
-
-    if cara == "kata":
-        petunjuk_batal()
-        kata = minta_teks("Ketik nama atau kode menu", cek_tidak_kosong("Kata kunci"))
-        if kata is None:
-            return
-        hasil = cari_kata_kunci(daftar_menu, kata)
-        judul = f"Hasil Pencarian - '{kata}'"
-
-    elif cara == "huruf":
-        daftar_huruf = sorted({info["nama"][0].upper() for info in daftar_menu.values()})
-        huruf = pilih_menu("Huruf awalnya apa?", daftar_huruf, "Batal")
-        if huruf is None:
-            return
-        hasil = cari_huruf_awal(daftar_menu, huruf)
-        judul = f"Hasil Pencarian - Huruf Awal '{huruf}'"
-
-    elif cara == "kategori":
-        kategori = pilih_menu("Kategori apa?", list(daftar_kategori), "Batal")
-        if kategori is None:
-            return
-        hasil = cari_kategori(daftar_menu, kategori)
-        judul = f"Hasil Pencarian - Kategori {kategori}"
-
-    elif cara == "harga":
-        pilihan = [(label, (bawah, atas)) for label, bawah, atas in rentang_harga]
-        rentang = pilih_menu("Budgetnya berapa?", pilihan, "Batal")
-        if rentang is None:
-            return
-        hasil = cari_harga(daftar_menu, rentang[0], rentang[1])
-        judul = "Hasil Pencarian - Rentang Harga"
-
-    elif cara == "status":
-        status = pilih_menu("Status stok yang mana?", ["Tersedia", "Menipis", "Habis"], "Batal")
-        if status is None:
-            return
-        hasil = cari_status(daftar_menu, status)
-        judul = f"Hasil Pencarian - Stok {status}"
-
+    hasil = cari_kata_kunci(daftar_menu, kata)
     print()
     if hasil:
-        tampilkan_tabel_menu(hasil, judul)
+        tampilkan_tabel_menu(hasil, f"Hasil Pencarian - '{kata}'")
         print(f"Ketemu {len(hasil)} menu.")
     else:
         pesan_info("Yah, menunya nggak ketemu. Coba kata kunci lain ya.")
@@ -339,9 +252,7 @@ def cari_menu(daftar_menu):
 
 
 def nilai_untuk_urut(pasangan, kunci):
-    kode, info = pasangan
-    if kunci == "kode":
-        return kode
+    info = pasangan[1]
     nilai = info[kunci]
     return nilai.lower() if isinstance(nilai, str) else nilai
 
@@ -370,22 +281,37 @@ def urutkan_menu(daftar_menu):
         return
 
     kunci = pilih_menu("Diurutkan berdasarkan apa?", [
-        ("Kode", "kode"), ("Nama", "nama"), ("Kategori", "kategori"),
-        ("Harga", "harga"), ("Stok", "stok"),
+        ("Alfabet (nama)", "nama"),
+        ("Harga", "harga"),
+        ("Stok", "stok"),
     ], "Batal")
     if kunci is None:
         return
     print()
 
-    dari_besar = pilih_menu("Urutannya gimana?", [
-        ("Naik (A-Z / kecil ke besar)", False),
-        ("Turun (Z-A / besar ke kecil)", True),
-    ], "Batal")
+    if kunci == "nama":
+        pilihan_arah = [
+            ("A-Z", False),
+            ("Z-A", True),
+        ]
+    elif kunci == "harga" :
+        pilihan_arah = [
+            ("Termurah dulu (murah ke mahal)", False),
+            ("Termahal dulu (mahal ke murah)", True),
+        ]
+    else:
+        pilihan_arah = [
+            ("Tersedikit dulu (sedikit ke banyak)", False),
+            ("Terbanyak dulu (banyak ke sedikit)", True),
+        ]
+
+    dari_besar = pilih_menu("Urutannya gimana?", pilihan_arah, "Batal")
     if dari_besar is None:
         return
 
     hasil = urutkan_data(list(daftar_menu.items()), kunci, dari_besar)
     nama_arah = "Turun" if dari_besar else "Naik"
+    nama_kunci = {"nama": "Alfabet", "harga": "Harga", "stok": "Stok"}[kunci]
     print()
-    tampilkan_tabel_menu(hasil, f"Menu Diurutkan: {kunci.title()} ({nama_arah})")
+    tampilkan_tabel_menu(hasil, f"Menu Diurutkan: {nama_kunci} ({nama_arah})")
     tunggu_enter()

@@ -17,8 +17,8 @@ def hitung_ringkasan(riwayat_transaksi):
 
     jumlah_transaksi = len(riwayat_transaksi)
     if jumlah_transaksi > 0:
-        rata_rata_belanja = total_pendapatan / jumlah_transaksi    
-        rata_rata_porsi = total_porsi / jumlah_transaksi          
+        rata_rata_belanja = total_pendapatan / jumlah_transaksi
+        rata_rata_porsi = total_porsi / jumlah_transaksi
     else:
         rata_rata_belanja = 0.0
         rata_rata_porsi = 0.0
@@ -93,8 +93,8 @@ def tampilkan_terlaris(daftar_menu, riwayat_transaksi):
     for peringkat, (kode, data) in enumerate(urut, start=1):
         baris.append([peringkat, kode, data["nama"], data["jumlah"],
                       format_rupiah(data["omzet"])])
-    cetak_tabel("Menu Paling Laris", ["#", "Kode", "Nama Menu", "Terjual", "Omzet"],
-                baris, kolom_kanan=("#", "Terjual", "Omzet"))
+    cetak_tabel("Menu Paling Laris", ["#", "No Menu", "Nama Menu", "Terjual", "Omzet"],
+                baris, kolom_kanan=("#", "No Menu", "Terjual", "Omzet"))
 
     belum_laku = set(daftar_menu.keys()) - set(per_menu.keys())
     if belum_laku:
@@ -109,8 +109,8 @@ def tampilkan_stok(daftar_menu):
     baris = []
     for kode, info in daftar_menu.items():
         baris.append([kode, info["nama"], info["stok"], status_berwarna(info["stok"])])
-    cetak_tabel("Laporan Stok", ["Kode", "Nama Menu", "Stok", "Status"],
-                baris, kolom_kanan=("Stok",))
+    cetak_tabel("Laporan Stok", ["No", "Nama Menu", "Stok", "Status"],
+                baris, kolom_kanan=("No", "Stok"))
 
 
 def menu_laporan(daftar_menu, riwayat_transaksi):

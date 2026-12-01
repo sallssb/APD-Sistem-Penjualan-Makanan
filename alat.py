@@ -17,7 +17,7 @@ except ImportError:
 nama_warung = "WARUNG MAKAN SANRIO"
 slogan = "Enak, murah, bikin nambah terus!"
 lebar_judul = 64
-batas_angka = 1_000_000_000   
+batas_angka = 1_000_000_000
 
 if os.name == "nt":
     os.system("")
@@ -109,7 +109,7 @@ def cetak_tabel(judul, kolom, baris, kolom_kanan=()):
         try:
             tabel.set_style(gaya_tabel)
         except Exception:
-            pass  
+            pass
     tabel.title = judul
     tabel.field_names = kolom
     for nama_kolom in kolom:
@@ -168,7 +168,7 @@ def minta_teks(pertanyaan, cek=None, bawaan=None):
 def ubah_ke_angka(teks):
     bersih = (str(teks).strip().lower().replace("rp", "")
               .replace(".", "").replace(",", "").replace(" ", ""))
-    return int(bersih)  
+    return int(bersih)
 
 
 def minta_angka(pertanyaan, minimal=0, maksimal=batas_angka, bawaan=None):
@@ -220,21 +220,6 @@ def cek_tidak_kosong(nama_isian="Isian ini"):
     def cek(teks):
         if not teks:
             return f"{nama_isian} jangan dikosongin ya, Kak."
-        return None
-    return cek
-
-
-def cek_kode_baru(daftar_menu):
-    def cek(teks):
-        kode = teks.upper()
-        if not kode:
-            return "Kodenya jangan dikosongin ya, Kak."
-        if not kode.isalnum():
-            return "Kode cuma boleh huruf dan angka, tanpa spasi."
-        if len(kode) > 8:
-            return "Kode kepanjangan, maksimal 8 karakter."
-        if kode in daftar_menu:
-            return "Kode ini sudah dipakai menu lain."
         return None
     return cek
 

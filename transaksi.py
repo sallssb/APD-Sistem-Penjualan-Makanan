@@ -52,7 +52,7 @@ def ajakan_diskon(subtotal):
 def buat_pilihan_uang(total):
     pilihan = {total}
     for kelipatan in kelipatan_uang:
-        pembulatan = -(-total // kelipatan) * kelipatan  
+        pembulatan = -(-total // kelipatan) * kelipatan
         pilihan.add(pembulatan)
     return sorted(pilihan)
 
@@ -60,11 +60,11 @@ def buat_pilihan_uang(total):
 def tampilkan_keranjang(daftar_item):
     baris = []
     for nomor, item in enumerate(daftar_item, start=1):
-        baris.append([nomor, item["kode"], item["nama"],
+        baris.append([nomor, item["nama"],
                       format_rupiah(item["harga"]), item["jumlah"],
                       format_rupiah(item["subtotal"])])
     cetak_tabel("Pesanan Kakak",
-                ["No", "Kode", "Nama Menu", "Harga", "Qty", "Subtotal"],
+                ["No", "Nama Menu", "Harga", "Qty", "Subtotal"],
                 baris, kolom_kanan=("No", "Harga", "Qty", "Subtotal"))
     subtotal = hitung_subtotal(daftar_item)
     print(f"Subtotal : {format_rupiah(subtotal)}")
@@ -91,11 +91,11 @@ def cetak_struk(trx):
                 baris, kolom_kanan=("No", "Qty", "Harga", "Subtotal"))
 
     ringkasan = [
-        ["Subtotal", formatRupiah(trx["subtotal"])],
-        [f"Diskon ({trx['diskonPersen']}%)", "- " + formatRupiah(trx["diskon"])],
-        ["TOTAL", formatRupiah(trx["total"])],
-        ["Bayar", formatRupiah(trx["bayar"])],
-        ["Kembalian", formatRupiah(trx["kembali"])],
+        ["Subtotal", format_rupiah(trx["subtotal"])],
+        [f"Diskon ({trx['diskon_persen']:g}%)", "- " + format_rupiah(trx["diskon"])],
+        ["TOTAL", format_rupiah(trx["total"])],
+        ["Bayar", format_rupiah(trx["bayar"])],
+        ["Kembalian", format_rupiah(trx["kembalian"])],
     ]
     cetak_tabel("Ringkasan Pembayaran", ["Keterangan", "Jumlah"],
                 ringkasan, kolom_kanan=("Jumlah",))
@@ -131,7 +131,7 @@ def tambah_ke_keranjang(daftar_menu, keranjang):
 
 
 def pilih_item_keranjang(daftar_menu, keranjang, pertanyaan):
-    pilihan = [(f"{kode} | {daftar_menu[kode]['nama']} x{jumlah}", kode)
+    pilihan = [(f"{daftar_menu[kode]['nama']} x{jumlah}", kode)
                for kode, jumlah in keranjang.items()]
     return pilih_menu(pertanyaan, pilihan, "Batal")
 
@@ -165,7 +165,7 @@ def cek_stok_cukup(daftar_menu, keranjang):
     masalah = []
     for kode, jumlah in keranjang.items():
         if kode not in daftar_menu:
-            masalah.append(f"{kode} sudah tidak ada di daftar menu")
+            masalah.append(f"menu nomor {kode} sudah tidak ada di daftar menu")
         elif daftar_menu[kode]["stok"] < jumlah:
             masalah.append(f"{daftar_menu[kode]['nama']} stoknya tinggal "
                            f"{daftar_menu[kode]['stok']}")
@@ -215,7 +215,7 @@ def proses_bayar(daftar_menu, keranjang, riwayat_transaksi):
             if bayar is None:
                 return False
     else:
-        bayar = total  
+        bayar = total
     print()
 
     if not tanya_ya_tidak("Pesanan sudah benar? Proses sekarang?"):
