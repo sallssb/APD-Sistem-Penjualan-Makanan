@@ -1,86 +1,84 @@
-[README.md](https://github.com/user-attachments/files/35654183/README.md)
-# Warung Makan Sanrio - Sistem Penjualan Makanan
+# 🍜 Warung Makan Sanrio
 
-Proyek pengganti UAS Algoritma dan Pemrograman Dasar (Python, aplikasi terminal).
-Dosen pengampu: Rosmasari, S.Kom., M.T
+Aplikasi penjualan makanan berbasis **terminal** yang dibuat dengan Python.
+Punya dua peran (**Admin** dan **User**), pengelolaan menu, transaksi dengan diskon dan struk, serta laporan penjualan.
 
-Aplikasi untuk mengelola menu warung makan dan mencatat penjualan: tambah, lihat,
-ubah, hapus, cari, dan urutkan menu, lalu proses pesanan sampai struk dan laporan.
+> Proyek UAS Algoritma dan Pemrograman Dasar.
 
-## Cara menjalankan
+---
 
-1. Pastikan Python 3.8 atau lebih baru sudah terpasang (cek: `python --version`).
-2. Buka terminal / Command Prompt di dalam folder proyek ini.
-3. Install library yang dibutuhkan (cukup sekali):
+## ✨ Fitur
 
-   ```
-   pip install -r requirements.txt
-   ```
+**User**
+- Lihat, cari, dan urutkan menu (nama, harga, stok)
+- Pesan & bayar: keranjang, tipe pesanan, metode bayar (Tunai, QRIS, Transfer), diskon otomatis, kembalian, dan struk
 
-   Isinya `inquirer` (menu pilihan pakai tombol panah) dan `prettytable` (tabel).
-4. Jalankan:
+**Admin**
+- Semua fitur lihat dan cari menu
+- Tambah, ubah, dan hapus menu
+- Laporan: ringkasan penjualan, riwayat transaksi, menu terlaris, dan stok
 
-   ```
-   python main.py
-   ```
+**Lainnya**
+- Login dengan batas 3 kali percobaan
+- Semua input divalidasi, ketik `batal` atau tekan `Ctrl+C` untuk membatalkan isian
+- Stok dicek ulang saat pembayaran
 
-Kalau di komputer Kakak perintahnya `python3`, pakai `python3 main.py`.
+## 💸 Aturan Diskon
 
-## Akun untuk login
+| Subtotal belanja | Diskon |
+|------------------|--------|
+| ≥ Rp 100.000     | 10%    |
+| ≥ Rp 50.000      | 5%     |
 
-| Username | Password | Peran |
-|----------|----------|-------|
-| admin    | admin046 | Admin |
-| user     | user046  | User  |
+## 📁 Struktur Proyek
 
-Login boleh salah sampai 3 kali.
+```
+warung-sanrio/
+├── main.py            # login, menu per peran, loop utama
+├── alat.py            # tampilan, warna, format rupiah, input & validasi
+├── data_menu.py       # data menu, CRUD, pencarian, pengurutan
+├── transaksi.py       # keranjang, diskon, pembayaran, struk
+├── laporan.py         # laporan penjualan
+├── requirements.txt
+└── tanpa_inquirer/    # versi cadangan tanpa library luar (input() dan print() biasa)
+```
 
-## Fitur per peran
+## 🚀 Cara Menjalankan
 
-| Fitur | Admin | User |
-|-------|:-----:|:----:|
-| Lihat daftar menu | ya | ya |
-| Tambah / ubah / hapus menu | ya | - |
-| Cari menu (nama/kode, huruf awal, kategori, harga, status stok) | ya | ya |
-| Urutkan menu (kode, nama, kategori, harga, stok; naik / turun) | ya | ya |
-| Pesan & bayar (keranjang, diskon, kembalian, struk) | - | ya |
-| Laporan penjualan (ringkasan, riwayat, terlaris, stok) | ya | - |
+Butuh Python 3.8 atau lebih baru.
 
-## Cara pakai singkat
+```bash
+git clone https://github.com/<username>/warung-sanrio.git
+cd warung-sanrio
+pip install -r requirements.txt
+python main.py
+```
 
-- Menu dipilih pakai **tombol panah atas/bawah**, lalu Enter. Pilihan paling bawah (`<< Kembali` / `<< Batal`) untuk kembali.
-- Saat mengisi data, ketik **batal** (atau tekan Ctrl+C) kalau mau berhenti.
-- Jalankan di terminal biasa (Command Prompt, PowerShell, Terminal). Kalau menu panah tidak jalan di terminal bawaan editor tertentu, buka terminal terpisah.
-- Angka boleh ditulis `15000`, `15.000`, atau `Rp 15.000`.
-- Diskon otomatis: belanja minimal Rp 50.000 dapat 5%, minimal Rp 100.000 dapat 10%.
-- Stok menipis kalau sisa 5 porsi atau kurang.
+Menu dipilih dengan tombol panah ↑ ↓ lalu Enter.
 
-## Alur contoh (supaya gampang dites)
+### Versi tanpa library luar
 
-1. Login sebagai `user`, pilih **Pesan & Bayar**, tambah beberapa menu, lanjut ke pembayaran.
-2. Logout, login sebagai `admin`, buka **Laporan Penjualan** untuk melihat hasilnya.
+Kalau tidak mau memasang library, jalankan versi cadangan. Fiturnya sama, hanya pilihan menu diketik berupa nomor.
 
-> Catatan: data disimpan di memori, jadi hilang saat program ditutup. Menu awal
-> dibuat ulang setiap program dijalankan.
+```bash
+python tanpa_inquirer/main.py
+```
 
-## Susunan file
+## 🔑 Akun Demo
 
-| File | Isi |
-|------|-----|
-| `main.py` | Program utama: login, menu Admin / User |
-| `alat.py` | Alat bantu: warna, tabel (prettytable), menu dan input (inquirer), cek isian |
-| `requirements.txt` | Daftar library yang perlu di-install |
-| `data_menu.py` | Kelola menu: tambah, lihat, ubah, hapus, cari, urutkan |
-| `transaksi.py` | Pesanan, diskon, pembayaran, struk |
-| `laporan.py` | Laporan penjualan |
+| Peran | Username | Password   |
+|-------|----------|------------|
+| Admin | `admin`  | `admin123` |
+| User  | `user`   | `user123`  |
 
-## Konsep Python yang dipakai
+## 🧠 Konsep yang Dipakai
 
-- Variabel & tipe data: `int` (harga, stok), `float` (persen diskon, rata-rata), `str`, `bool`
-- Percabangan `if / elif / else`, perulangan `for` dan `while`
-- String (`title()`, `upper()`, `strip()`), list, tuple, dictionary, set
-- Dictionary bertingkat (`daftar_menu`) dan list berisi dictionary (`riwayat_transaksi`)
-- Fungsi (`def`, parameter, `return`)
-- Searching (5 cara cari) dan sorting (selection sort buatan sendiri)
-- Error handling: `try-except` dan validasi input
-- Library luar: `inquirer` dan `prettytable`; selain itu hanya modul bawaan Python (`os`, `sys`, `datetime`)
+- Struktur data: `list`, `tuple`, `dict` (bertingkat), `set`
+- Percabangan, perulangan, dan fungsi
+- **Searching**: pencarian linear berdasarkan nama atau nomor menu
+- **Sorting**: Selection Sort buatan sendiri
+- Validasi input dan error handling (`try/except`)
+
+## 📝 Catatan
+
+Data disimpan di memori, jadi menu dan riwayat transaksi kembali ke awal setiap program dijalankan ulang.
