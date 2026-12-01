@@ -1,3 +1,4 @@
+# alat.py : kumpulan fungsi bantu (tampilan, warna, format angka, input & validasi)
 import os
 import sys
 
@@ -5,6 +6,8 @@ import inquirer
 from inquirer.errors import ValidationError
 from prettytable import PrettyTable
 
+# gaya tabel garis tunggal; nama gayanya beda tergantung versi prettytable,
+# jadi dicoba dua cara dan kalau dua-duanya gagal pakai gaya bawaan
 try:
     from prettytable import TableStyle
     gaya_tabel = TableStyle.SINGLE_BORDER
@@ -19,11 +22,14 @@ slogan = "Enak, murah, bikin nambah terus!"
 lebar_judul = 64
 batas_angka = 1_000_000_000
 
+# supaya kode warna ANSI bisa tampil di terminal Windows
 if os.name == "nt":
     os.system("")
+# warna hanya dipakai kalau output tampil di terminal
 pakai_warna = sys.stdout.isatty()
 
 
+# ---------- warna dan pesan ----------
 def warnai(teks, kode):
     if not pakai_warna:
         return str(teks)
@@ -78,6 +84,7 @@ def pesan_peringatan(teks, spasi=True):
     print(kuning(f"[!] {teks}"))
 
 
+# ---------- tampilan ----------
 def bersihkan_layar():
     os.system("cls" if os.name == "nt" else "clear")
 
@@ -93,6 +100,7 @@ def tampilkan_judul(judul):
 
 
 def format_angka(nilai):
+    # 15000 -> "15.000" (titik sebagai pemisah ribuan)
     return f"{int(nilai):,}".replace(",", ".")
 
 
@@ -104,6 +112,7 @@ def format_rupiah(nilai):
 
 
 def cetak_tabel(judul, kolom, baris, kolom_kanan=()):
+    # kolom_kanan : nama kolom yang rata kanan (biasanya angka)
     tabel = PrettyTable()
     if gaya_tabel is not None:
         try:
@@ -123,6 +132,7 @@ def petunjuk_batal():
     print(redup("(Ketik 'batal' atau tekan Ctrl+C kalau mau berhenti)\n"))
 
 
+# ---------- input ----------
 def pilih_menu(pertanyaan, pilihan, label_kembali="Kembali"):
     # pilihan : daftar teks, atau daftar (label, nilai).
     # Hasilnya nilai dari pilihan yang dipilih. Kalau pilih '<< kembali' atau
@@ -143,6 +153,8 @@ def tanya_ya_tidak(pertanyaan, bawaan_ya=True):
 
 
 def minta_teks(pertanyaan, cek=None, bawaan=None):
+    # cek : fungsi yang menerima teks dan mengembalikan pesan error (atau None kalau aman)
+    # hasil None berarti pengguna membatalkan isian
     def validasi(jawaban_sebelumnya, teks_sekarang):
         teks = str(teks_sekarang).strip()
         if teks.lower() == "batal":
@@ -166,6 +178,7 @@ def minta_teks(pertanyaan, cek=None, bawaan=None):
 
 
 def ubah_ke_angka(teks):
+    # "Rp 15.000" -> 15000 (kalau bukan angka, int() melempar ValueError)
     bersih = (str(teks).strip().lower().replace("rp", "")
               .replace(".", "").replace(",", "").replace(" ", ""))
     return int(bersih)
@@ -197,14 +210,15 @@ def minta_password(pertanyaan):
 
 
 def tunggu_enter():
-    pilih_menu_sederhana = ["Balik ke menu"]
     try:
-        inquirer.list_input("Udah beres?", choices=pilih_menu_sederhana)
+        inquirer.list_input("Udah beres?", choices=["Balik ke menu"])
     except (KeyboardInterrupt, EOFError):
         pass
 
 
 def jalankan_aman(fungsi, *argumen):
+    # semua fitur dijalankan lewat sini supaya error tak terduga
+    # tidak membuat program langsung tertutup
     try:
         return fungsi(*argumen)
     except KeyboardInterrupt:
@@ -216,6 +230,7 @@ def jalankan_aman(fungsi, *argumen):
         return None
 
 
+# ---------- fungsi pengecek isian (dipakai oleh minta_teks) ----------
 def cek_tidak_kosong(nama_isian="Isian ini"):
     def cek(teks):
         if not teks:
@@ -230,6 +245,7 @@ def cek_nama_baru(daftar_menu):
             return "Nama menu minimal 2 huruf ya."
         if len(teks) > 30:
             return "Nama menu kepanjangan, maksimal 30 huruf."
+        # set dipakai supaya pengecekan nama kembar tidak peduli huruf besar/kecil
         nama_yang_ada = {info["nama"].lower() for info in daftar_menu.values()}
         if teks.lower() in nama_yang_ada:
             return "Nama menu ini sudah ada di daftar."

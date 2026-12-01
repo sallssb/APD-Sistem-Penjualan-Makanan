@@ -1,3 +1,4 @@
+# transaksi.py : keranjang pesanan, diskon, pembayaran, dan struk
 from datetime import datetime
 
 from alat import (
@@ -8,6 +9,7 @@ from alat import (
 )
 from data_menu import pilih_kode_menu
 
+# aturan diskon: (minimal belanja, persen), dicek dari yang terbesar
 aturan_diskon = ((100000, 10.0), (50000, 5.0))
 tipe_pesanan = ("Makan di tempat", "Bawa pulang")
 metode_bayar = ("Tunai", "QRIS", "Transfer")
@@ -15,6 +17,7 @@ kelipatan_uang = (5000, 10000, 50000, 100000)
 
 
 def buat_daftar_item(daftar_menu, keranjang):
+    # keranjang : {nomor menu: jumlah}. Diubah jadi daftar item lengkap dengan harga dan subtotal.
     daftar_item = []
     for kode, jumlah in keranjang.items():
         info = daftar_menu[kode]
@@ -36,6 +39,7 @@ def hitung_subtotal(daftar_item):
 
 
 def hitung_diskon(subtotal):
+    # hasil : (persen diskon, potongan dalam rupiah)
     for minimal, persen in aturan_diskon:
         if subtotal >= minimal:
             return persen, round(subtotal * persen / 100)
@@ -43,6 +47,7 @@ def hitung_diskon(subtotal):
 
 
 def ajakan_diskon(subtotal):
+    # kalimat ajakan supaya pembeli menambah belanja demi diskon berikutnya
     for minimal, persen in sorted(aturan_diskon):
         if subtotal < minimal:
             return f"Tambah {format_rupiah(minimal - subtotal)} lagi, dapat diskon {persen:g}%!"
@@ -50,6 +55,8 @@ def ajakan_diskon(subtotal):
 
 
 def buat_pilihan_uang(total):
+    # pilihan uang tunai: uang pas + pembulatan ke atas ke kelipatan 5rb, 10rb, 50rb, 100rb
+    # (set dipakai supaya pilihan yang sama tidak muncul dua kali)
     pilihan = {total}
     for kelipatan in kelipatan_uang:
         pembulatan = -(-total // kelipatan) * kelipatan
@@ -103,7 +110,9 @@ def cetak_struk(trx):
     print()
 
 
+# ---------- mengelola keranjang ----------
 def tambah_ke_keranjang(daftar_menu, keranjang):
+    # hanya menu yang masih ada sisa stok (stok dikurangi jumlah yang sudah di keranjang)
     menu_tersedia = {}
     for kode, info in daftar_menu.items():
         sisa = info["stok"] - keranjang.get(kode, 0)
@@ -161,7 +170,9 @@ def hapus_dari_keranjang(daftar_menu, keranjang):
     tunggu_enter()
 
 
+# ---------- pembayaran ----------
 def cek_stok_cukup(daftar_menu, keranjang):
+    # hasil : daftar masalah (kosong berarti semua aman)
     masalah = []
     for kode, jumlah in keranjang.items():
         if kode not in daftar_menu:
@@ -173,6 +184,8 @@ def cek_stok_cukup(daftar_menu, keranjang):
 
 
 def proses_bayar(daftar_menu, keranjang, riwayat_transaksi):
+    # hasil True kalau pembayaran selesai, False kalau gagal atau dibatalkan
+    # stok dicek lagi tepat sebelum bayar, jaga-jaga kalau stok berubah
     masalah = cek_stok_cukup(daftar_menu, keranjang)
     if masalah:
         pesan_gagal("Waduh, stok berubah: " + "; ".join(masalah) + ".")
@@ -180,6 +193,7 @@ def proses_bayar(daftar_menu, keranjang, riwayat_transaksi):
         tunggu_enter()
         return False
 
+    # hitung subtotal, diskon, dan total
     daftar_item = buat_daftar_item(daftar_menu, keranjang)
     subtotal = hitung_subtotal(daftar_item)
     persen, potongan = hitung_diskon(subtotal)
@@ -201,6 +215,7 @@ def proses_bayar(daftar_menu, keranjang, riwayat_transaksi):
         return False
     print()
 
+    # tunai : pilih nominal uang yang diterima. QRIS/Transfer : dianggap bayar pas.
     if metode == "Tunai":
         pilihan = [(format_rupiah(n) + (" (uang pas)" if n == total else ""), n)
                    for n in buat_pilihan_uang(total)]
@@ -221,6 +236,7 @@ def proses_bayar(daftar_menu, keranjang, riwayat_transaksi):
     if not tanya_ya_tidak("Pesanan sudah benar? Proses sekarang?"):
         return False
 
+    # transaksi disetujui: kurangi stok lalu catat ke riwayat
     for item in daftar_item:
         daftar_menu[item["kode"]]["stok"] -= item["jumlah"]
 
@@ -248,7 +264,7 @@ def menu_transaksi(daftar_menu, riwayat_transaksi):
         tunggu_enter()
         return
 
-    keranjang = {}
+    keranjang = {}  # {nomor menu: jumlah}
     while True:
         bersihkan_layar()
         tampilkan_judul("Pesan & Bayar")
@@ -258,6 +274,7 @@ def menu_transaksi(daftar_menu, riwayat_transaksi):
             pesan_info("Pesanan masih kosong. Mau pesan apa, Kak?")
             print()
 
+        # pilihan ubah/hapus/bayar baru muncul kalau keranjang sudah ada isinya
         aksi = [("Tambah pesanan", "tambah")]
         if keranjang:
             aksi += [("Ganti jumlah", "ubah"), ("Batalin satu menu", "hapus"),

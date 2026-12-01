@@ -1,3 +1,4 @@
+# main.py : titik masuk program (login, menu sesuai peran, loop utama)
 from alat import (
     bersihkan_layar, tampilkan_judul, pilih_menu, tanya_ya_tidak, minta_teks,
     minta_password, tunggu_enter, petunjuk_batal, jalankan_aman,
@@ -12,6 +13,7 @@ from laporan import menu_laporan
 
 maks_percobaan_login = 3
 
+# data akun: {username: {"password", "peran"}}
 akun = {
     "admin": {"password": "admin123", "peran": "Admin"},
     "user": {"password": "user123", "peran": "User"},
@@ -19,6 +21,7 @@ akun = {
 
 
 def login():
+    # hasil : peran ("Admin"/"User") kalau berhasil, None kalau gagal atau dibatalkan
     for percobaan in range(1, maks_percobaan_login + 1):
         bersihkan_layar()
         tampilkan_judul("Masuk Dulu, Yuk")
@@ -31,6 +34,7 @@ def login():
         if password is None:
             return None
 
+        # username tidak peduli huruf besar/kecil, password harus persis
         pengguna = akun.get(username.lower())
         if pengguna and pengguna["password"] == password:
             pesan_sukses(f"Mantap! Masuk sebagai {pengguna['peran']}.")
@@ -50,6 +54,8 @@ def login():
 
 
 def buka_menu(peran, daftar_menu, riwayat_transaksi):
+    # fitur disimpan dalam dictionary {nama menu: fungsi yang dijalankan}
+    # supaya menu tiap peran mudah diatur
     if peran == "User":
         fitur = {
             "Lihat Daftar Menu": lambda: lihat_menu(daftar_menu),
@@ -82,6 +88,7 @@ def buka_menu(peran, daftar_menu, riwayat_transaksi):
 
 
 def main():
+    # data menu dan riwayat transaksi disimpan di memori selama program jalan
     daftar_menu = buat_data_awal()
     riwayat_transaksi = []
 

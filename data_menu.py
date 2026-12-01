@@ -1,3 +1,4 @@
+# data_menu.py : data menu + fitur tambah, lihat, ubah, hapus, cari, urutkan
 from alat import (
     tampilkan_judul, bersihkan_layar, cetak_tabel, format_rupiah,
     pilih_menu, tanya_ya_tidak, minta_teks, minta_angka, tunggu_enter,
@@ -6,12 +7,15 @@ from alat import (
     cek_nama_baru, cek_tidak_kosong,
 )
 
+# tuple : isinya tetap, tidak perlu diubah-ubah
 daftar_kategori = ("Makanan", "Minuman", "Snack", "Dessert")
 batas_stok_menipis = 5
 kolom_menu = ["No", "Nama Menu", "Kategori", "Harga", "Stok", "Status"]
 
 
 def buat_data_awal():
+    # struktur data bertingkat: dictionary yang isinya dictionary
+    # key = nomor menu, value = data menu
     return {
         1: {"nama": "Nasi Goreng", "kategori": "Makanan", "harga": 15000, "stok": 20},
         2: {"nama": "Mie Ayam", "kategori": "Makanan", "harga": 13000, "stok": 15},
@@ -25,6 +29,7 @@ def buat_data_awal():
 
 
 def status_stok(stok):
+    # Habis (0), Menipis (1-5), Tersedia (lebih dari 5)
     if stok <= 0:
         return "Habis"
     elif stok <= batas_stok_menipis:
@@ -42,6 +47,7 @@ def status_berwarna(stok):
 
 
 def tampilkan_tabel_menu(data, judul="Daftar Menu"):
+    # data : daftar pasangan (nomor, info menu)
     baris = []
     for nomor, info in data:
         baris.append([
@@ -52,6 +58,7 @@ def tampilkan_tabel_menu(data, judul="Daftar Menu"):
 
 
 def pilih_kode_menu(daftar_menu, pertanyaan):
+    # menampilkan menu sebagai pilihan, hasilnya nomor menu (None kalau dibatalkan)
     if not daftar_menu:
         return None
     nama_terpanjang = max(len(info["nama"]) for info in daftar_menu.values())
@@ -69,6 +76,7 @@ def menu_masih_kosong():
     tunggu_enter()
 
 
+# ---------- tambah ----------
 def tambah_menu(daftar_menu):
     bersihkan_layar()
     tampilkan_judul("Tambah Menu Baru")
@@ -91,6 +99,7 @@ def tambah_menu(daftar_menu):
     if stok is None:
         return
 
+    # nomor baru = nomor terbesar + 1 (kalau kosong mulai dari 1)
     nomor = max(daftar_menu, default=0) + 1
     daftar_menu[nomor] = {"nama": nama, "kategori": kategori, "harga": harga, "stok": stok}
     pesan_sukses(f"Siap! '{nama}' sudah masuk daftar menu dengan nomor {nomor}.")
@@ -99,6 +108,7 @@ def tambah_menu(daftar_menu):
     tunggu_enter()
 
 
+# ---------- lihat ----------
 def lihat_menu(daftar_menu):
     while True:
         bersihkan_layar()
@@ -108,6 +118,7 @@ def lihat_menu(daftar_menu):
             return
 
         tampilkan_tabel_menu(list(daftar_menu.items()))
+        # ringkasan stok di bawah tabel
         total_stok = sum(info["stok"] for info in daftar_menu.values())
         jumlah_menipis = sum(1 for info in daftar_menu.values()
                              if status_stok(info["stok"]) == "Menipis")
@@ -124,6 +135,7 @@ def lihat_menu(daftar_menu):
         urutkan_menu(daftar_menu)
 
 
+# ---------- ubah ----------
 def ubah_menu(daftar_menu):
     bersihkan_layar()
     tampilkan_judul("Ubah Data Menu")
@@ -146,6 +158,7 @@ def ubah_menu(daftar_menu):
     petunjuk_batal()
 
     if bagian == "nama":
+        # nama boleh sama dengan nama lamanya sendiri, jadi menu ini tidak ikut dicek kembar
         menu_lain = {k: v for k, v in daftar_menu.items() if k != kode}
         nama_baru = minta_teks("Nama baru", cek_nama_baru(menu_lain), bawaan=info["nama"])
         if nama_baru is None:
@@ -178,6 +191,7 @@ def ubah_menu(daftar_menu):
                 pesan_gagal("Stok sudah kosong, nggak bisa dikurangi lagi.")
                 tunggu_enter()
                 return
+            # stok tidak boleh dikurangi sampai minus
             jumlah = minta_angka(f"Kurangi berapa porsi? (maksimal {info['stok']})",
                                  minimal=1, maksimal=info["stok"])
             if jumlah is None:
@@ -202,6 +216,7 @@ def ubah_menu(daftar_menu):
     tunggu_enter()
 
 
+# ---------- hapus ----------
 def hapus_menu(daftar_menu):
     bersihkan_layar()
     tampilkan_judul("Hapus Menu")
@@ -215,6 +230,7 @@ def hapus_menu(daftar_menu):
 
     nama = daftar_menu[kode]["nama"]
     print()
+    # bawaan_ya=False supaya tidak sengaja terhapus kalau langsung menekan Enter
     if tanya_ya_tidak(f"Yakin mau hapus '{nama}' dari daftar?", bawaan_ya=False):
         del daftar_menu[kode]
         pesan_sukses(f"'{nama}' sudah dihapus dari daftar.")
@@ -223,7 +239,10 @@ def hapus_menu(daftar_menu):
     tunggu_enter()
 
 
+# ---------- cari ----------
 def cari_kata_kunci(daftar_menu, kata):
+    # searching: periksa menu satu per satu (linear search).
+    # Cocok kalau kata ada di dalam nama menu, atau sama persis dengan nomor menu.
     kata = kata.lower()
     hasil = []
     for nomor, info in daftar_menu.items():
@@ -254,14 +273,19 @@ def cari_menu(daftar_menu):
     tunggu_enter()
 
 
+# ---------- urutkan ----------
 def nilai_untuk_urut(pasangan, kunci):
+    # ambil nilai yang dibandingkan; teks diubah ke huruf kecil supaya A-Z tidak peduli kapital
     info = pasangan[1]
     nilai = info[kunci]
     return nilai.lower() if isinstance(nilai, str) else nilai
 
 
 def urutkan_data(data, kunci, dari_besar=False):
-    hasil = list(data)
+    # sorting: Selection Sort.
+    # Tiap putaran, cari data paling kecil (atau paling besar kalau dari_besar=True)
+    # di sisa data, lalu tukar ke posisi i.
+    hasil = list(data)  # disalin supaya data asli tidak berubah
     jumlah = len(hasil)
     for i in range(jumlah - 1):
         posisi_terpilih = i
@@ -292,12 +316,13 @@ def urutkan_menu(daftar_menu):
         return
     print()
 
+    # tulisan pilihan arah disesuaikan dengan jenis data
     if kunci == "nama":
         pilihan_arah = [
             ("A-Z", False),
             ("Z-A", True),
         ]
-    elif kunci == "harga" :
+    elif kunci == "harga":
         pilihan_arah = [
             ("Termurah dulu (murah ke mahal)", False),
             ("Termahal dulu (mahal ke murah)", True),
