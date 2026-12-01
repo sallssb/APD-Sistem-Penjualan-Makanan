@@ -3,7 +3,7 @@ from getpass import getpass
 from utils import bersihkanLayar, tampilkanHeader, pilih, konfirmasi, inputTeks, tekanEnter
 from menuMakanan import (
     buatDataAwal, tambahMenu, tampilkanMenu, ubahMenu,
-    hapusMenu, cariMenu, urutkanMenu,
+    hapusMenu, cariMenu,
 )
 from transaksi import transaksiPenjualan
 from laporan import laporanPenjualan
