@@ -1,68 +1,82 @@
-from ast import While
 from datetime import datetime
 
-from utils import (
-    inputTeks, tampilkanHeader, bersihkanLayar, cetakTabel, formatRupiah,
-    pilih, konfirmasi, tekanEnter, validatorAngka
+from alat import (
+    tampilkan_judul, bersihkan_layar, cetak_tabel, format_rupiah,
+    pilih_menu, tanya_ya_tidak, minta_angka, tunggu_enter,
+    pesan_sukses, pesan_gagal, pesan_info, pesan_peringatan,
+    hijau, tebal,
 )
-from menuMakanan import pilihKodeMenu
+from data_menu import pilih_kode_menu
 
-aturanDiskon = ((100000, 10), (50000, 5))
-tipePesanan = ("Makan di tempat", "Bawa pulang")
-metodeBayar = ("Tunai", "QRIS", "Transfer")
-kelipatanUang = (5000, 10000, 50000, 100000)
+aturan_diskon = ((100000, 10.0), (50000, 5.0))
+tipe_pesanan = ("Makan di tempat", "Bawa pulang")
+metode_bayar = ("Tunai", "QRIS", "Transfer")
+kelipatan_uang = (5000, 10000, 50000, 100000)
 
-def susunItem(menu, keranjang):
-    items = []
+
+def buat_daftar_item(daftar_menu, keranjang):
+    daftar_item = []
     for kode, jumlah in keranjang.items():
-        info = menu[kode]
-        items.append({
+        info = daftar_menu[kode]
+        daftar_item.append({
             "kode": kode,
             "nama": info["nama"],
             "harga": info["harga"],
             "jumlah": jumlah,
             "subtotal": info["harga"] * jumlah,
         })
-    return items
+    return daftar_item
 
 
-def hitungSubtotal(items):
+def hitung_subtotal(daftar_item):
     total = 0
-    for item in items:
+    for item in daftar_item:
         total += item["subtotal"]
     return total
 
 
-def hitungDiskon(subtotal):
-    for batas, persen in aturanDiskon:
-        if subtotal >= batas:
-            return persen, subtotal * persen // 100
-    return 0, 0
+def hitung_diskon(subtotal):
+    for minimal, persen in aturan_diskon:
+        if subtotal >= minimal:
+            return persen, round(subtotal * persen / 100)
+    return 0.0, 0
 
 
-def buatPilihanNominal(total):
-    kandidat = {total}  
-    for kelipatan in kelipatanUang:
+def ajakan_diskon(subtotal):
+    for minimal, persen in sorted(aturan_diskon):
+        if subtotal < minimal:
+            return f"Tambah {format_rupiah(minimal - subtotal)} lagi, dapat diskon {persen:g}%!"
+    return None
+
+
+def buat_pilihan_uang(total):
+    pilihan = {total}
+    for kelipatan in kelipatan_uang:
         pembulatan = -(-total // kelipatan) * kelipatan  
-        kandidat.add(pembulatan)
-    return sorted(kandidat)
+        pilihan.add(pembulatan)
+    return sorted(pilihan)
 
 
-def tampilkanKeranjang(items):
+def tampilkan_keranjang(daftar_item):
     baris = []
-    for nomor, item in enumerate(items, start=1):
+    for nomor, item in enumerate(daftar_item, start=1):
         baris.append([nomor, item["kode"], item["nama"],
-                      formatRupiah(item["harga"]), item["jumlah"],
-                      formatRupiah(item["subtotal"])])
-    cetakTabel("Keranjang Belanja",
-               ["No", "Kode", "Nama Menu", "Harga", "Qty", "Subtotal"],
-               baris, kolomKanan=("No", "Harga", "Qty", "Subtotal"))
-    print(f"Subtotal : {formatRupiah(hitungSubtotal(items))}\n")
+                      format_rupiah(item["harga"]), item["jumlah"],
+                      format_rupiah(item["subtotal"])])
+    cetak_tabel("Pesanan Kakak",
+                ["No", "Kode", "Nama Menu", "Harga", "Qty", "Subtotal"],
+                baris, kolom_kanan=("No", "Harga", "Qty", "Subtotal"))
+    subtotal = hitung_subtotal(daftar_item)
+    print(f"Subtotal : {format_rupiah(subtotal)}")
+    ajakan = ajakan_diskon(subtotal)
+    if ajakan:
+        pesan_info(ajakan)
+    print()
 
 
-def cetakStruk(trx):
-    bersihkanLayar()
-    tampilkanHeader("Struk Pembelian")
+def cetak_struk(trx):
+    bersihkan_layar()
+    tampilkan_judul("Struk Pembelian")
     print(f"No. Transaksi : {trx['id']}")
     print(f"Waktu         : {trx['waktu']}")
     print(f"Tipe Pesanan  : {trx['tipe']}")
@@ -71,134 +85,198 @@ def cetakStruk(trx):
     baris = []
     for nomor, item in enumerate(trx["items"], start=1):
         baris.append([nomor, item["nama"], item["jumlah"],
-                      formatRupiah(item["harga"]),
-                      formatRupiah(item["subtotal"])])
-    cetakTabel(f"Rincian {trx['id']}",
-               ["No", "Menu", "Qty", "Harga", "Subtotal"],
-               baris, kolomKanan=("No", "Qty", "Harga", "Subtotal"))
+                      format_rupiah(item["harga"]), format_rupiah(item["subtotal"])])
+    cetak_tabel(f"Rincian {trx['id']}",
+                ["No", "Menu", "Qty", "Harga", "Subtotal"],
+                baris, kolom_kanan=("No", "Qty", "Harga", "Subtotal"))
 
     ringkasan = [
-        ["Subtotal", formatRupiah(trx["subtotal"])],
-        [f"Diskon ({trx['diskonPersen']}%)", "- " + formatRupiah(trx["diskon"])],
-        ["TOTAL", formatRupiah(trx["total"])],
-        ["Bayar", formatRupiah(trx["bayar"])],
-        ["Kembalian", formatRupiah(trx["kembali"])],
+        ["Subtotal", format_rupiah(trx["subtotal"])],
+        [f"Diskon ({trx['diskon_persen']:g}%)", "- " + format_rupiah(trx["diskon"])],
+        [tebal("TOTAL"), tebal(format_rupiah(trx["total"]))],
+        ["Bayar", format_rupiah(trx["bayar"])],
+        ["Kembalian", format_rupiah(trx["kembalian"])],
     ]
-    cetakTabel("Ringkasan Pembayaran", ["Keterangan", "Jumlah"],
-               ringkasan, kolomKanan=("Jumlah",))
-    print("Terima kasih, selamat menikmati!")
+    cetak_tabel("Ringkasan Pembayaran", ["Keterangan", "Jumlah"],
+                ringkasan, kolom_kanan=("Jumlah",))
+    print(hijau("Makasih ya, Kak! Selamat menikmati, sering-sering mampir lagi."))
+    print()
 
 
-def tambahKeKeranjang(menu, keranjang):
-    tersedia = {kode: info for kode, info in menu.items()
-                if info["stok"] - keranjang.get(kode, 0) > 0}
-    if not tersedia:
-        print("Semua stok menu sudah masuk keranjang / habis.")
-        tekanEnter()
+def tambah_ke_keranjang(daftar_menu, keranjang):
+    menu_tersedia = {}
+    for kode, info in daftar_menu.items():
+        sisa = info["stok"] - keranjang.get(kode, 0)
+        if sisa > 0:
+            menu_tersedia[kode] = {**info, "stok": sisa}
+
+    if not menu_tersedia:
+        pesan_peringatan("Semua menu sudah habis atau sudah masuk pesanan semua, Kak.")
+        tunggu_enter()
         return
 
-    kode = pilihKodeMenu(tersedia, "Pilih menu")
+    kode = pilih_kode_menu(menu_tersedia, "Mau pesan yang mana?")
     if kode is None:
         return
 
-    sisa = menu[kode]["stok"] - keranjang.get(kode, 0)
-    while True:
-        teks = inputTeks(f"Jumlah '{menu[kode]['nama']}' (1-{sisa})", validatorAngka(1))
-        if teks is None:
-            return
-
-        jumlah = int(teks)
-        if jumlah <= sisa:
-            keranjang[kode] = keranjang.get(kode, 0) + jumlah
-            return
-
-        print(f"Jumlah melebihi sisa stok. (Maksimal {sisa}).")
+    nama = daftar_menu[kode]["nama"]
+    sisa = menu_tersedia[kode]["stok"]
+    print()
+    jumlah = minta_angka(f"Berapa porsi '{nama}'? (1-{sisa})", minimal=1, maksimal=sisa)
+    if jumlah is None:
+        return
+    keranjang[kode] = keranjang.get(kode, 0) + jumlah
+    pesan_sukses(f"{nama} masuk pesanan.")
+    tunggu_enter()
 
 
-def hapusDariKeranjang(menu, keranjang):
-    pilihan = [(f"{kode} | {menu[kode]['nama']} x{jumlah}", kode)
+def pilih_item_keranjang(daftar_menu, keranjang, pertanyaan):
+    pilihan = [(f"{kode} | {daftar_menu[kode]['nama']} x{jumlah}", kode)
                for kode, jumlah in keranjang.items()]
-    pilihan.append(("<< Batal", None))
-    kode = pilih("Hapus item", pilihan)
-    if kode is not None:
-        del keranjang[kode]
+    return pilih_menu(pertanyaan, pilihan, "Batal")
 
 
-def prosesPembayaran(menu, keranjang, riwayat):
-    items = susunItem(menu, keranjang)
-    subtotal = hitungSubtotal(items)
-    persen, diskon = hitungDiskon(subtotal)
-    total = subtotal - diskon
+def ubah_jumlah_keranjang(daftar_menu, keranjang):
+    kode = pilih_item_keranjang(daftar_menu, keranjang, "Jumlah menu mana yang mau diganti?")
+    if kode is None:
+        return
+    stok = daftar_menu[kode]["stok"]
+    print()
+    jumlah = minta_angka(f"Jumlah baru '{daftar_menu[kode]['nama']}' (1-{stok})",
+                         minimal=1, maksimal=stok, bawaan=keranjang[kode])
+    if jumlah is None:
+        return
+    keranjang[kode] = jumlah
+    pesan_sukses("Jumlah pesanan sudah diganti.")
+    tunggu_enter()
 
-    bersihkanLayar()
-    tampilkanHeader("Pembayaran")
-    tampilkanKeranjang(items)
-    print(f"Diskon ({persen}%) : - {formatRupiah(diskon)}")
-    print(f"TOTAL BAYAR   : {formatRupiah(total)}\n")
 
-    tipe = pilih("Tipe pesanan", list(tipePesanan))
+def hapus_dari_keranjang(daftar_menu, keranjang):
+    kode = pilih_item_keranjang(daftar_menu, keranjang, "Menu mana yang mau dibatalin?")
+    if kode is None:
+        return
+    nama = daftar_menu[kode]["nama"]
+    del keranjang[kode]
+    pesan_info(f"{nama} dikeluarkan dari pesanan.", spasi=True)
+    tunggu_enter()
+
+
+def cek_stok_cukup(daftar_menu, keranjang):
+    masalah = []
+    for kode, jumlah in keranjang.items():
+        if kode not in daftar_menu:
+            masalah.append(f"{kode} sudah tidak ada di daftar menu")
+        elif daftar_menu[kode]["stok"] < jumlah:
+            masalah.append(f"{daftar_menu[kode]['nama']} stoknya tinggal "
+                           f"{daftar_menu[kode]['stok']}")
+    return masalah
+
+
+def proses_bayar(daftar_menu, keranjang, riwayat_transaksi):
+    masalah = cek_stok_cukup(daftar_menu, keranjang)
+    if masalah:
+        pesan_gagal("Waduh, stok berubah: " + "; ".join(masalah) + ".")
+        pesan_info("Silakan ubah pesanan dulu ya, Kak.")
+        tunggu_enter()
+        return False
+
+    daftar_item = buat_daftar_item(daftar_menu, keranjang)
+    subtotal = hitung_subtotal(daftar_item)
+    persen, potongan = hitung_diskon(subtotal)
+    total = subtotal - potongan
+
+    bersihkan_layar()
+    tampilkan_judul("Pembayaran")
+    tampilkan_keranjang(daftar_item)
+    print(f"Diskon ({persen:g}%) : - {format_rupiah(potongan)}")
+    print(tebal(f"TOTAL BAYAR  : {format_rupiah(total)}") + "\n")
+
+    tipe = pilih_menu("Makan di sini atau dibungkus?", list(tipe_pesanan), "Batal")
     if tipe is None:
         return False
-    metode = pilih("Metode pembayaran", list(metodeBayar))
+    print()
+
+    metode = pilih_menu("Bayarnya pakai apa?", list(metode_bayar), "Batal")
     if metode is None:
         return False
+    print()
 
     if metode == "Tunai":
-        pilihan = [(formatRupiah(n) + ("  (uang pas)" if n == total else ""), n)
-                   for n in buatPilihanNominal(total)]
-        bayar = pilih("Uang yang diterima", pilihan)
+        pilihan = [(format_rupiah(n) + (" (uang pas)" if n == total else ""), n)
+                   for n in buat_pilihan_uang(total)]
+        pilihan.append(("Nominal lain (ketik sendiri)", "lain"))
+        bayar = pilih_menu("Uang yang diterima berapa?", pilihan, "Batal")
         if bayar is None:
             return False
+        if bayar == "lain":
+            print()
+            bayar = minta_angka(f"Uang diterima (minimal {format_rupiah(total)})",
+                                minimal=total)
+            if bayar is None:
+                return False
     else:
         bayar = total  
-    if not konfirmasi("Proses transaksi ini?"):
+    print()
+
+    if not tanya_ya_tidak("Pesanan sudah benar? Proses sekarang?"):
         return False
 
-    for item in items:
-        menu[item["kode"]]["stok"] -= item["jumlah"]
+    for item in daftar_item:
+        daftar_menu[item["kode"]]["stok"] -= item["jumlah"]
 
     trx = {
-        "id": f"TRX{len(riwayat) + 1:03d}",
+        "id": f"TRX{len(riwayat_transaksi) + 1:03d}",
         "waktu": datetime.now().strftime("%d-%m-%Y %H:%M:%S"),
         "tipe": tipe,
         "metode": metode,
-        "items": items,
+        "items": daftar_item,
         "subtotal": subtotal,
-        "diskonPersen": persen,
-        "diskon": diskon,
+        "diskon_persen": persen,
+        "diskon": potongan,
         "total": total,
         "bayar": bayar,
-        "kembali": bayar - total,
+        "kembalian": bayar - total,
     }
-    riwayat.append(trx)
-    cetakStruk(trx)
+    riwayat_transaksi.append(trx)
+    cetak_struk(trx)
     return True
 
 
-def transaksiPenjualan(menu, riwayat):
-    keranjang = {}  
+def menu_transaksi(daftar_menu, riwayat_transaksi):
+    if not daftar_menu:
+        pesan_info("Menu masih kosong, belum ada yang bisa dipesan.", spasi=True)
+        tunggu_enter()
+        return
 
+    keranjang = {}
     while True:
-        bersihkanLayar()
-        tampilkanHeader("Transaksi Penjualan")
+        bersihkan_layar()
+        tampilkan_judul("Pesan & Bayar")
         if keranjang:
-            tampilkanKeranjang(susunItem(menu, keranjang))
+            tampilkan_keranjang(buat_daftar_item(daftar_menu, keranjang))
         else:
-            print("Keranjang masih kosong.\n")
+            pesan_info("Pesanan masih kosong. Mau pesan apa, Kak?")
+            print()
 
-        aksi = [("Tambah item", "tambah")]
+        aksi = [("Tambah pesanan", "tambah")]
         if keranjang:
-            aksi += [("Hapus item", "hapus"), ("Lanjut ke pembayaran", "bayar")]
-        aksi.append(("Batalkan transaksi", "batal"))
+            aksi += [("Ganti jumlah", "ubah"), ("Batalin satu menu", "hapus"),
+                     ("Lanjut ke pembayaran", "bayar")]
 
-        pilihan = pilih("Pilih aksi", aksi)
-        if pilihan in (None, "batal"):
+        pilihan = pilih_menu("Mau ngapain, Kak?", aksi, "Batalkan semua & keluar")
+        print()
+        if pilihan is None:
+            if keranjang and not tanya_ya_tidak(
+                    "Pesanan belum dibayar lho. Yakin dibatalkan?", bawaan_ya=False):
+                continue
             return
         elif pilihan == "tambah":
-            tambahKeKeranjang(menu, keranjang)
+            tambah_ke_keranjang(daftar_menu, keranjang)
+        elif pilihan == "ubah":
+            ubah_jumlah_keranjang(daftar_menu, keranjang)
         elif pilihan == "hapus":
-            hapusDariKeranjang(menu, keranjang)
+            hapus_dari_keranjang(daftar_menu, keranjang)
         elif pilihan == "bayar":
-            if prosesPembayaran(menu, keranjang, riwayat):
-                tekanEnter()
+            if proses_bayar(daftar_menu, keranjang, riwayat_transaksi):
+                tunggu_enter()
                 return

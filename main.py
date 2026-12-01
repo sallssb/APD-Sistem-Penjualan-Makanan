@@ -1,57 +1,109 @@
-from utils import bersihkanLayar, tampilkanHeader, pilih, konfirmasi
-from menuMakanan import (
-    buatDataAwal, tambahMenu, tampilkanMenu, ubahMenu,
-    hapusMenu, cariMenu, urutkanMenu,
+from alat import (
+    bersihkan_layar, tampilkan_judul, pilih_menu, tanya_ya_tidak, minta_teks,
+    minta_password, tunggu_enter, petunjuk_batal, jalankan_aman,
+    pesan_sukses, pesan_gagal, pesan_peringatan, cek_tidak_kosong,
 )
-from transaksi import transaksiPenjualan
-from laporan import laporanPenjualan
+from data_menu import (
+    buat_data_awal, tambah_menu, lihat_menu, ubah_menu,
+    hapus_menu, cari_menu, urutkan_menu,
+)
+from transaksi import menu_transaksi
+from laporan import menu_laporan
+
+maks_percobaan_login = 3
+
+akun = {
+    "admin": {"password": "admin046", "peran": "Admin"},
+    "user": {"password": "user046", "peran": "User"},
+}
 
 
-def tampilkanMenuUtama():
-    bersihkanLayar()
-    tampilkanHeader("Menu Utama")
-    return pilih("Pilih Menu", [
-        ("1. Tambah Menu", 1),
-        ("2. Tampilkan Menu", 2),
-        ("3. Ubah Data Menu", 3),
-        ("4. Hapus Menu", 4),
-        ("5. Cari Menu", 5),
-        ("6. Urutkan Menu", 6),
-        ("7. Transaksi Penjualan", 7),
-        ("8. Laporan Penjualan", 8),
-        ("9. Keluar", 9),
-    ])
+def login():
+    for percobaan in range(1, maks_percobaan_login + 1):
+        bersihkan_layar()
+        tampilkan_judul("Masuk Dulu, Yuk")
+        petunjuk_batal()
+
+        username = minta_teks("Username", cek_tidak_kosong("Username"))
+        if username is None:
+            return None
+        password = minta_password("Password")
+        if password is None:
+            return None
+
+        pengguna = akun.get(username.lower())
+        if pengguna and pengguna["password"] == password:
+            pesan_sukses(f"Mantap! Masuk sebagai {pengguna['peran']}.")
+            tunggu_enter()
+            return pengguna["peran"]
+
+        sisa = maks_percobaan_login - percobaan
+        pesan_gagal("Username atau password-nya belum pas, Kak.")
+        if sisa > 0:
+            pesan_peringatan(f"Masih ada {sisa} kesempatan lagi.", spasi=False)
+        tunggu_enter()
+
+    bersihkan_layar()
+    pesan_peringatan("Salah terus nih. Istirahat dulu, nanti coba lagi ya, Kak.")
+    tunggu_enter()
+    return None
+
+
+def buka_menu(peran, daftar_menu, riwayat_transaksi):
+    if peran == "User":
+        fitur = {
+            "Lihat Daftar Menu": lambda: lihat_menu(daftar_menu),
+            "Cari Menu": lambda: cari_menu(daftar_menu),
+            "Urutkan Menu": lambda: urutkan_menu(daftar_menu),
+            "Pesan & Bayar": lambda: menu_transaksi(daftar_menu, riwayat_transaksi),
+        }
+    elif peran == "Admin":
+        fitur = {
+            "Lihat Daftar Menu": lambda: lihat_menu(daftar_menu),
+            "Tambah Menu": lambda: tambah_menu(daftar_menu),
+            "Ubah Menu": lambda: ubah_menu(daftar_menu),
+            "Hapus Menu": lambda: hapus_menu(daftar_menu),
+            "Cari Menu": lambda: cari_menu(daftar_menu),
+            "Urutkan Menu": lambda: urutkan_menu(daftar_menu),
+            "Laporan Penjualan": lambda: menu_laporan(daftar_menu, riwayat_transaksi),
+        }
+    else:
+        pesan_gagal(f"Peran '{peran}' tidak dikenali.")
+        tunggu_enter()
+        return
+
+    while True:
+        bersihkan_layar()
+        tampilkan_judul(f"Menu {peran}")
+        pilihan = pilih_menu("Mau ngapain, Kak?", list(fitur), "Logout")
+
+        if pilihan is not None:
+            jalankan_aman(fitur[pilihan])
+        elif tanya_ya_tidak("Mau keluar dari akun ini?"):
+            return
 
 
 def main():
-    menu = buatDataAwal()   
-    riwayat = []            
+    daftar_menu = buat_data_awal()
+    riwayat_transaksi = []
 
     while True:
-        pilihan = tampilkanMenuUtama()
+        bersihkan_layar()
+        tampilkan_judul("Selamat Datang")
+        pilihan = pilih_menu("Silakan, Kak", ["Login"], "Keluar")
 
-        if pilihan == 1:
-            tambahMenu(menu)
-        elif pilihan == 2:
-            tampilkanMenu(menu)
-        elif pilihan == 3:
-            ubahMenu(menu)
-        elif pilihan == 4:
-            hapusMenu(menu)
-        elif pilihan == 5:
-            cariMenu(menu)
-        elif pilihan == 6:
-            urutkanMenu(menu)
-        elif pilihan == 7:
-            transaksiPenjualan(menu, riwayat)
-        elif pilihan == 8:
-            laporanPenjualan(menu, riwayat)
-        elif pilihan == 9 or pilihan is None:
-            if konfirmasi("Yakin ingin keluar dari program?"):
-                bersihkanLayar()
-                print("Terima kasih telah menggunakan aplikasi ini!")
-                break
+        if pilihan == "Login":
+            peran = jalankan_aman(login)
+            if peran:
+                buka_menu(peran, daftar_menu, riwayat_transaksi)
+        elif tanya_ya_tidak("Yakin mau tutup warung sekarang?"):
+            bersihkan_layar()
+            print("Makasih sudah mampir ke Warung Makan Sanrio. Sampai ketemu lagi!")
+            break
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\nProgram ditutup. Sampai jumpa!")
