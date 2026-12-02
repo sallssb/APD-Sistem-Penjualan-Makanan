@@ -103,16 +103,28 @@ def tampilkan_judul(judul):
 
 def format_angka(nilai):
     # 15000 -> "15.000" (titik sebagai pemisah ribuan)
+    if nilai < 1000:
+        return "Harga tidak boleh kurang dari 1.000, ya, Kak."
     return f"{int(nilai):,}".replace(",", ".")
 
 
 def format_rupiah(nilai):
     try:
+        if nilai < 1000:
+            return "Rp 0"
         return "Rp " + format_angka(nilai)
     except (TypeError, ValueError):
         return "Rp 0"
 
-
+def validasi_harga(nilai):
+    try:
+        nilai = int(nilai)
+        if nilai < 1000:
+            return "Harga tidak boleh kurang dari 1.000, ya, Kak."
+        return None
+    except (TypeError, ValueError):
+        return "Harga harus berupa angka bulat, ya, Kak."
+        
 def cetak_tabel(judul, kolom, baris, kolom_kanan=()):
     # kolom_kanan : nama kolom yang rata kanan (biasanya angka)
     tabel = PrettyTable()

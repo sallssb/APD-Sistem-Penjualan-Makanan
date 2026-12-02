@@ -172,10 +172,20 @@ def ubah_menu(daftar_menu):
         info["nama"] = nama_baru.title()
 
     elif bagian == "harga":
-        harga_baru = minta_angka(f"Harga baru (sekarang {format_rupiah(info['harga'])})",
-                                 minimal=1, bawaan=info["harga"])
-        if harga_baru is None:
-            return
+
+        while True:
+            harga_baru = minta_angka(f"Harga baru (sekarang {format_rupiah(info['harga'])})",
+                                     minimal=1, bawaan=info["harga"])
+            if harga_baru is None:
+                return
+
+            if harga_baru < 1000:
+                pesan_gagal("Harga tidak boleh kurang dari 1.000, ya, Kak.")
+                tunggu_enter()
+                continue
+            
+            break
+
         info["harga"] = harga_baru
 
     elif bagian == "stok":
