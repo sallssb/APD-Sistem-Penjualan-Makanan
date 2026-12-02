@@ -29,6 +29,8 @@ def buat_data_awal():
         10: {"nama": "Kuririn Orange Juice (Jus Jeruk)", "kategori": "Minuman", "harga": 11000, "stok": 2},
         11: {"nama": "Pochacco Meatball Soup (Bakso)", "kategori": "Makanan", "harga": 14000, "stok": 10},
         12: {"nama": "Monkichi Savoury Fishcake (Pempek)", "kategori": "Snack", "harga": 9000, "stok": 8},
+        13: {"nama": "Kuromi Ube Oreo Pudding (Puding Ubi Oreo)", "kategori": "Snack", "harga": 12000, "stok": 8},
+        14: {"nama": "Hello Kitty Red Velvet Cake (Kue Red Velvet)", "kategori": "Dessert", "harga": 15000, "stok": 6},
     }
 
 
