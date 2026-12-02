@@ -59,6 +59,8 @@ def kuning(teks):
 def biru_muda(teks):
     return warnai(teks, "36")
 
+def pink(teks):
+    return warnai(teks, "38;2;255;105;180")
 
 def pesan_sukses(teks, spasi=True):
     if spasi:
@@ -90,13 +92,13 @@ def bersihkan_layar():
 
 
 def tampilkan_judul(judul):
-    garis = "=" * lebar_judul
-    print(biru_muda(garis))
-    print(tebal(kuning(nama_warung.center(lebar_judul))))
+    garis = pink("=" * lebar_judul)
+    print(garis)
+    print(tebal(biru_muda(nama_warung.center(lebar_judul))))
     print(redup(slogan.center(lebar_judul)))
-    print(biru_muda("-" * lebar_judul))
+    print(kuning("-" * lebar_judul))
     print(tebal(judul.upper().center(lebar_judul)))
-    print(biru_muda(garis))
+    print(garis)
 
 
 def format_angka(nilai):
