@@ -97,7 +97,7 @@ def tambah_menu(daftar_menu):
     if kategori is None:
         return
 
-    harga = minta_angka("Harga per porsi (Rp)", minimal=1)
+    harga = minta_angka("Harga per porsi (Rp)", minimal=1000)
     if harga is None:
         return
 
