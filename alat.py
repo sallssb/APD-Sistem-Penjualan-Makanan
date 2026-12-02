@@ -204,7 +204,7 @@ def minta_angka(pertanyaan, minimal=0, maksimal=batas_angka, bawaan=None):
         try:
             nilai = ubah_ke_angka(teks)
         except ValueError:
-            return "Isi pakai angka bulat ya, Kak (contoh: 15000)."
+            return "Isi pakai angka bulat ya, Kak."
         if nilai < minimal:
             return f"Minimal {format_angka(minimal)} ya, Kak."
         if nilai > maksimal:
