@@ -3,8 +3,7 @@ from alat import (
     tampilkan_judul, bersihkan_layar, cetak_tabel, format_rupiah,
     pilih_menu, tanya_ya_tidak, minta_teks, minta_angka, tunggu_enter,
     petunjuk_batal, pesan_sukses, pesan_gagal, pesan_info, pesan_peringatan,
-    hijau, kuning, merah,
-    cek_nama_baru, cek_tidak_kosong,
+    hijau, kuning, merah, cek_nama_baru, cek_tidak_kosong,
 )
 
 # tuple : isinya tetap, tidak perlu diubah-ubah
