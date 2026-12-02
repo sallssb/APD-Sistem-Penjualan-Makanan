@@ -17,7 +17,7 @@ except ImportError:
     except ImportError:
         gaya_tabel = None
 
-nama_warung = "WARUNG MAKAN SANRIO"
+nama_warung = "💖 WARUNG MAKAN SANRIO 🎀"
 slogan = "Enak, murah, bikin nambah terus!"
 lebar_judul = 64
 batas_angka = 1_000_000_000
