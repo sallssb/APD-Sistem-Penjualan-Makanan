@@ -70,9 +70,9 @@ def tampilkan_keranjang(daftar_item):
         baris.append([nomor, item["nama"],
                       format_rupiah(item["harga"]), item["jumlah"],
                       format_rupiah(item["subtotal"])])
-    cetak_tabel("Pesanan Kakak",
-                ["No", "Nama Menu", "Harga", "Qty", "Subtotal"],
-                baris, kolom_kanan=("No", "Harga", "Qty", "Subtotal"))
+    cetak_tabel("Pesanan",
+                ["No", "Nama Menu", "Harga", "Jumlah", "Subtotal"],
+                baris, kolom_kanan=("No", "Harga", "Jumlah", "Subtotal"))
     subtotal = hitung_subtotal(daftar_item)
     print(f"Subtotal : {format_rupiah(subtotal)}")
     ajakan = ajakan_diskon(subtotal)
@@ -94,8 +94,8 @@ def cetak_struk(trx):
         baris.append([nomor, item["nama"], item["jumlah"],
                       format_rupiah(item["harga"]), format_rupiah(item["subtotal"])])
     cetak_tabel(f"Rincian {trx['id']}",
-                ["No", "Menu", "Qty", "Harga", "Subtotal"],
-                baris, kolom_kanan=("No", "Qty", "Harga", "Subtotal"))
+                ["No", "Menu", "Jumlah", "Harga", "Subtotal"],
+                baris, kolom_kanan=("No", "Jumlah", "Harga", "Subtotal"))
 
     ringkasan = [
         ["Subtotal", format_rupiah(trx["subtotal"])],
@@ -220,12 +220,12 @@ def proses_bayar(daftar_menu, keranjang, riwayat_transaksi):
         pilihan = [(format_rupiah(n) + (" (uang pas)" if n == total else ""), n)
                    for n in buat_pilihan_uang(total)]
         pilihan.append(("Nominal lain (ketik sendiri)", "lain"))
-        bayar = pilih_menu("Uang yang diterima berapa?", pilihan, "Batal")
+        bayar = pilih_menu("Uang yang dibayarkan berapa?", pilihan, "Batal")
         if bayar is None:
             return False
         if bayar == "lain":
             print()
-            bayar = minta_angka(f"Uang diterima (minimal {format_rupiah(total)})",
+            bayar = minta_angka(f"Uang dibayarkan (minimal {format_rupiah(total)})",
                                 minimal=total)
             if bayar is None:
                 return False
