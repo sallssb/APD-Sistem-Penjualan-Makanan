@@ -45,7 +45,7 @@ Aplikasi sistem penjualan makanan berbasis terminal (CLI) menggunakan Python unt
    - ID transaksi otomatis berformat `TRX001`, `TRX002`, dst.
 4. **Keamanan & Validasi Input:**
    - Maksimal **3 kali** percobaan login gagal.
-   - Nama menu 2–30 karakter dan tidak duplikat (*case-insensitive*); harga minimal `Rp 1`; stok minimal `0`.
+   - Nama menu 2–30 karakter dan tidak duplikat (*case-insensitive*); harga minimal `Rp 1000`; stok minimal `0`.
    - Ketik `batal` atau tekan `Ctrl+C` untuk membatalkan input; pengecekan ulang ketersediaan stok sebelum transaksi diproses; pembungkusan error tak terduga melalui `jalankan_aman`.
 
 ---
