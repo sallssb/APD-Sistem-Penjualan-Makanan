@@ -93,6 +93,8 @@ def tampilkan_riwayat(riwayat_transaksi):
 
 def tampilkan_terlaris(daftar_menu, riwayat_transaksi):
     per_menu = hitung_penjualan_per_menu(riwayat_transaksi)
+    #filter menu yang terjual lebih dari 5 kali
+    per_menu = {kode: data for kode, data in per_menu.items() if data["jumlah"] > 4}
     # urutkan dari yang paling banyak terjual, pakai selection sort yang sama dengan menu
     urut = urutkan_data(list(per_menu.items()), "jumlah", dari_besar=True)
     baris = []
@@ -102,11 +104,6 @@ def tampilkan_terlaris(daftar_menu, riwayat_transaksi):
     cetak_tabel("Menu Paling Laris", ["#", "No Menu", "Nama Menu", "Terjual", "Omzet"],
                 baris, kolom_kanan=("#", "No Menu", "Terjual", "Omzet"))
 
-    # selisih dua set: menu yang ada di daftar tapi belum pernah terjual
-    belum_laku = set(daftar_menu.keys()) - set(per_menu.keys())
-    if belum_laku:
-        nama = ", ".join(daftar_menu[k]["nama"] for k in sorted(belum_laku))
-        print(f"Belum pernah laku: {nama}\n")
 
 
 def tampilkan_stok(daftar_menu):

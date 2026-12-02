@@ -160,11 +160,22 @@ def pilih_menu(pertanyaan, pilihan, label_kembali="Kembali"):
         return None
 
 
-def tanya_ya_tidak(pertanyaan, bawaan_ya=True):
-    try:
-        return inquirer.confirm(pertanyaan, default=bawaan_ya)
-    except (KeyboardInterrupt, EOFError):
-        return False
+def tanya_ya_tidak(pertanyaan, bawaan_ya=None):
+    while True:
+        try:
+            jawaban = inquirer.text(
+                message=f"{pertanyaan} (Y/N)"
+            )
+            jawaban = jawaban.strip().lower()
+            if jawaban == "y":
+                return True
+            elif jawaban == "n":
+                return False
+            else:
+                print("Masukkan Y atau N!")
+
+        except (KeyboardInterrupt, EOFError):
+            return False
 
 
 def minta_teks(pertanyaan, cek=None, bawaan=None):
