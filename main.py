@@ -53,6 +53,21 @@ def login():
     return None
 
 
+def kelola_menu(daftar_menu):
+    fitur = {
+        "Ubah Menu": ubah_menu,
+        "Tambah Menu": tambah_menu,
+        "Hapus Menu": hapus_menu,
+    }
+    while True:
+        bersihkan_layar()
+        tampilkan_judul("Kelola Menu")
+        pilihan = pilih_menu("Pilih tindakan", list(fitur), "Kembali")
+        if pilihan is None:
+            return
+        jalankan_aman(fitur[pilihan], daftar_menu)
+
+
 def buka_menu(peran, daftar_menu, riwayat_transaksi):
     # fitur disimpan dalam dictionary {nama menu: fungsi yang dijalankan}
     # supaya menu tiap peran mudah diatur
@@ -65,9 +80,7 @@ def buka_menu(peran, daftar_menu, riwayat_transaksi):
     elif peran == "Admin":
         fitur = {
             "Lihat Daftar Menu": lambda: lihat_menu(daftar_menu),
-            "Tambah Menu": lambda: tambah_menu(daftar_menu),
-            "Ubah Menu": lambda: ubah_menu(daftar_menu),
-            "Hapus Menu": lambda: hapus_menu(daftar_menu),
+            "Kelola Menu": lambda: kelola_menu(daftar_menu),
             "Cari Menu": lambda: cari_menu(daftar_menu),
             "Laporan Penjualan": lambda: menu_laporan(daftar_menu, riwayat_transaksi),
         }

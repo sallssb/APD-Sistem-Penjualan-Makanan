@@ -17,14 +17,18 @@ def buat_data_awal():
     # struktur data bertingkat: dictionary yang isinya dictionary
     # key = nomor menu, value = data menu
     return {
-        1: {"nama": "Nasi Goreng", "kategori": "Makanan", "harga": 15000, "stok": 20},
-        2: {"nama": "Mie Ayam", "kategori": "Makanan", "harga": 13000, "stok": 15},
-        3: {"nama": "Ayam Geprek", "kategori": "Makanan", "harga": 18000, "stok": 12},
-        4: {"nama": "Es Teh Manis", "kategori": "Minuman", "harga": 5000, "stok": 40},
-        5: {"nama": "Jus Alpukat", "kategori": "Minuman", "harga": 12000, "stok": 3},
-        6: {"nama": "Kentang Goreng", "kategori": "Snack", "harga": 10000, "stok": 25},
-        7: {"nama": "Pisang Coklat", "kategori": "Dessert", "harga": 8000, "stok": 0},
-        8: {"nama": "Es Krim Vanila", "kategori": "Dessert", "harga": 9000, "stok": 18},
+        1: {"nama": "Dokidoki Yummy Fried Rice (Nasi Goreng)", "kategori": "Makanan", "harga": 15000, "stok": 20},
+        2: {"nama": "Peckle Chicken Noodles (Mie Ayam)", "kategori": "Makanan", "harga": 13000, "stok": 15},
+        3: {"nama": "Dokidoki Smashed Fried Chicken (Ayam Geprek)", "kategori": "Makanan", "harga": 18000, "stok": 12},
+        4: {"nama": "Sweet Coron Ice Tea (Es Teh Manis)", "kategori": "Minuman", "harga": 5000, "stok": 40},
+        5: {"nama": "Keroppi Avocado Juice (Jus Alpukat)", "kategori": "Minuman", "harga": 12000, "stok": 3},
+        6: {"nama": "Dokidoki Yummy Fried Fries (Kentang Goreng)", "kategori": "Snack", "harga": 10000, "stok": 25},
+        7: {"nama": "Pompompurin Chocolate Banana (Pisang Coklat)", "kategori": "Dessert", "harga": 8000, "stok": 0},
+        8: {"nama": "Cinnamoroll Vanilla Ice Cream (Es Krim Vanila)", "kategori": "Dessert", "harga": 9000, "stok": 18},
+        9: {"nama": "My Melody Strawberry Ice Cream (Jus Stroberi)", "kategori": "Dessert", "harga": 9000, "stok": 5},
+        10: {"nama": "Kuririn Orange Juice (Jus Jeruk)", "kategori": "Minuman", "harga": 11000, "stok": 2},
+        11: {"nama": "Pochacco Meatball Soup (Bakso)", "kategori": "Makanan", "harga": 14000, "stok": 10},
+        12: {"nama": "Monkichi Savoury Fishcake (Pempek)", "kategori": "Snack", "harga": 9000, "stok": 8},
     }
 
 
