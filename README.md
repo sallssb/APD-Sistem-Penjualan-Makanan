@@ -1,207 +1,99 @@
 # 🍜 Warung Makan Sanrio
 
-Aplikasi **sistem penjualan makanan berbasis terminal** yang dibuat dengan Python. Pengguna bisa melihat dan mencari menu, memesan lengkap dengan diskon dan struk, sedangkan admin bisa mengelola menu serta melihat laporan penjualan.
-
-> Proyek UAS mata kuliah **Algoritma dan Pemrograman Dasar**.
+Aplikasi sistem penjualan makanan berbasis terminal (CLI) menggunakan Python untuk **Proyek Tugas Akhir Pengganti UAS** mata kuliah **Algoritma dan Pemrograman Dasar**. Aplikasi memisahkan hak akses **User** (melihat, mencari, mengurutkan menu, memesan, menghitung diskon, dan mencetak struk) dan **Admin** (mengelola data menu CRUD serta melihat laporan penjualan).
 
 ---
 
-## 📌 Daftar Isi
-- [Fitur](#-fitur)
-- [Cuplikan Tampilan](#-cuplikan-tampilan)
-- [Aturan Sistem](#-aturan-sistem)
-- [Struktur Proyek](#-struktur-proyek)
-- [Cara Menjalankan](#-cara-menjalankan)
-- [Panduan Penggunaan](#-panduan-penggunaan)
-- [Konsep Python yang Diterapkan](#-konsep-python-yang-diterapkan)
+## 📋 Daftar Isi
+- [Fitur Utama](#-fitur-utama)
+- [Aturan Bisnis & Validasi](#-aturan-bisnis--validasi)
+- [Struktur Berkas](#-struktur-berkas)
+- [Instalasi & Menjalankan](#-instalasi--menjalankan)
+- [Alur Penggunaan](#-alur-penggunaan)
+- [Penerapan Konsep Pemrograman](#-penerapan-konsep-pemrograman)
 
 ---
 
-## ✨ Fitur
+## ✨ Fitur Utama
 
-| Fitur | User | Admin |
-|-------|:----:|:-----:|
-| Lihat daftar menu (dengan status stok) | ✅ | ✅ |
-| Urutkan menu (nama, harga, stok) | ✅ | ✅ |
-| Cari menu (nama atau nomor) | ✅ | ✅ |
-| Pesan & bayar (keranjang, diskon, struk) | ✅ | ❌ |
-| Tambah menu | ❌ | ✅ |
-| Ubah menu (nama, harga, stok, kategori) | ❌ | ✅ |
-| Hapus menu | ❌ | ✅ |
-| Laporan penjualan | ❌ | ✅ |
-
-**Laporan penjualan (Admin):** ringkasan penjualan dan pendapatan per metode bayar, riwayat transaksi, menu paling laris, dan laporan stok.
-
-**Kemudahan dan keamanan**
-- Login dengan batas **3 kali** percobaan
-- Semua input divalidasi (angka, teks kosong, batas minimal dan maksimal)
-- Ketik `batal` atau tekan `Ctrl+C` kapan saja untuk membatalkan isian
-- Konfirmasi sebelum menghapus menu atau membatalkan pesanan
-- Stok dicek ulang tepat sebelum pembayaran
-- Error tak terduga ditangkap sehingga program tidak langsung tertutup
+| Fitur | User | Admin | Keterangan |
+|-------|:----:|:-----:|------------|
+| Lihat Daftar Menu | ✅ | ✅ | Menampilkan tabel menu, ringkasan stok, dan status warna |
+| Urutkan Menu | ✅ | ✅ | Berdasarkan nama (A–Z / Z–A), harga, atau stok (Selection Sort) |
+| Cari Menu | ✅ | ✅ | Berdasarkan nama menu atau nomor menu (Linear Search) |
+| Pesan & Bayar | ✅ | ❌ | Kelola keranjang, hitung diskon bertingkat, bayar, dan cetak struk |
+| Tambah Menu | ❌ | ✅ | Menambah item baru dengan validasi nama unik, harga, dan stok |
+| Ubah Menu | ❌ | ✅ | Mengubah nama, harga, stok (tambah/kurang/atur), atau kategori |
+| Hapus Menu | ❌ | ✅ | Menghapus item dengan konfirmasi ulang |
+| Laporan Penjualan | ❌ | ✅ | Ringkasan penjualan, per metode bayar, riwayat, terlaris, & stok |
 
 ---
 
-## 🖼️ Cuplikan Tampilan
+## ⚙️ Aturan Bisnis & Validasi
 
-```
-================================================================
-                      WARUNG MAKAN SANRIO
-                Enak, murah, bikin nambah terus!
-----------------------------------------------------------------
-                          MENU USER
-================================================================
-? Mau ngapain, Kak?:
- > Lihat Daftar Menu
-   Cari Menu
-   Pesan & Bayar
-   << Logout
-```
-
-Contoh tabel menu:
-
-```
-┌────┬────────────────┬──────────┬───────────┬──────┬──────────┐
-│ No │ Nama Menu      │ Kategori │     Harga │ Stok │ Status   │
-├────┼────────────────┼──────────┼───────────┼──────┼──────────┤
-│  1 │ Nasi Goreng    │ Makanan  │ Rp 15.000 │   20 │ Tersedia │
-│  5 │ Jus Alpukat    │ Minuman  │ Rp 12.000 │    3 │ Menipis  │
-│  7 │ Pisang Coklat  │ Dessert  │  Rp 8.000 │    0 │ Habis    │
-└────┴────────────────┴──────────┴───────────┴──────┴──────────┘
-```
-
-> Status stok diberi warna: hijau (Tersedia), kuning (Menipis), merah (Habis).
+1. **Diskon Otomatis (berdasarkan subtotal):**
+   - Subtotal `>= Rp 100.000` → diskon **10%**
+   - Subtotal `>= Rp 50.000` → diskon **5%**
+   - Di bawah `Rp 50.000` → **0%**
+2. **Status Stok:**
+   - `0` → **Habis** (merah di terminal interaktif)
+   - `1` s.d. `5` → **Menipis** (kuning)
+   - `> 5` → **Tersedia** (hijau)
+3. **Pembayaran & Transaksi:**
+   - Tipe pesanan: *Makan di tempat* atau *Bawa pulang*
+   - Metode bayar: *Tunai* (pilihan nominal cepat/uang pas atau input sendiri), *QRIS*, atau *Transfer* (bayar pas)
+   - ID transaksi otomatis berformat `TRX001`, `TRX002`, dst.
+4. **Keamanan & Validasi Input:**
+   - Maksimal **3 kali** percobaan login gagal.
+   - Nama menu 2–30 karakter dan tidak duplikat (*case-insensitive*); harga minimal `Rp 1`; stok minimal `0`.
+   - Ketik `batal` atau tekan `Ctrl+C` untuk membatalkan input; pengecekan ulang ketersediaan stok sebelum transaksi diproses; pembungkusan error tak terduga melalui `jalankan_aman`.
 
 ---
 
-## 📏 Aturan Sistem
+## 📁 Struktur Berkas
 
-**Diskon otomatis** (dihitung dari subtotal)
-
-| Subtotal belanja | Diskon |
-|------------------|--------|
-| ≥ Rp 100.000     | 10%    |
-| ≥ Rp 50.000      | 5%     |
-| di bawah itu     | tidak ada |
-
-**Status stok**
-
-| Stok | Status |
-|------|--------|
-| 0 | Habis |
-| 1 sampai 5 | Menipis |
-| lebih dari 5 | Tersedia |
-
-**Pembayaran**
-- Tipe pesanan: *Makan di tempat* atau *Bawa pulang*
-- Metode bayar: *Tunai*, *QRIS*, atau *Transfer*
-- Tunai: tersedia pilihan uang cepat (uang pas dan pembulatan) atau ketik nominal sendiri
-- QRIS dan Transfer dianggap bayar pas
-- Nomor transaksi berformat `TRX001`, `TRX002`, dan seterusnya
-
-**Aturan input menu:** nama 2 sampai 30 huruf dan tidak boleh kembar, harga minimal Rp 1, stok minimal 0.
-
-**Data awal:** 8 menu bawaan (Nasi Goreng, Mie Ayam, Ayam Geprek, Es Teh Manis, Jus Alpukat, Kentang Goreng, Pisang Coklat, Es Krim Vanila) dengan kategori Makanan, Minuman, Snack, dan Dessert.
+    APD-Sistem-Penjualan-Makanan/
+    ├── main.py          # Titik masuk, autentikasi login, pembagian menu peran, loop utama
+    ├── alat.py          # Utilitas tampilan, warna ANSI, format angka/rupiah, input & validasi
+    ├── data_menu.py     # Data awal, operasi CRUD menu, pencarian (searching), pengurutan (sorting)
+    ├── transaksi.py       # Keranjang belanja, perhitungan diskon, pembayaran, pencetakan struk
+    ├── laporan.py         # Rekapitulasi penjualan, riwayat transaksi, menu terlaris, laporan stok
+    ├── requirements.txt # Dependensi library pihak ketiga
+    └── README.md        # Dokumentasi proyek
 
 ---
 
-## 📁 Struktur Proyek
+## 🚀 Instalasi & Menjalankan
 
-```
-APD-Sistem-Penjualan-Makanan/
-├── main.py            # titik masuk: login, menu sesuai peran, loop utama
-├── alat.py            # tampilan, warna, format rupiah, input dan validasi
-├── data_menu.py       # data menu, tambah/ubah/hapus, pencarian, pengurutan
-├── transaksi.py       # keranjang, diskon, pembayaran, struk
-├── laporan.py         # ringkasan, riwayat, menu terlaris, laporan stok
-├── requirements.txt   # daftar library
-└── README.md
-```
+**Prasyarat:** Python 3.8+ serta pustaka `inquirer` dan `prettytable`.
 
-| Modul | Tanggung jawab |
-|-------|----------------|
-| `main.py` | Login, pembagian menu Admin/User, menjalankan fitur secara aman |
-| `alat.py` | Fungsi bantu yang dipakai semua modul (tabel, warna, input, validasi) |
-| `data_menu.py` | Mengelola data menu serta algoritma **searching** dan **sorting** |
-| `transaksi.py` | Alur pemesanan dari keranjang sampai struk |
-| `laporan.py` | Perhitungan dan tampilan laporan penjualan |
+    git clone https://github.com/sallssb/APD-Sistem-Penjualan-Makanan.git
+    cd APD-Sistem-Penjualan-Makanan
+    pip install -r requirements.txt
+    python main.py
+
+> Jalankan langsung pada terminal interaktif (seperti Terminal VS Code, PowerShell, CMD, atau terminal OS) agar navigasi menu `inquirer` berjalan normal.
+
+**Akun Uji Coba:**
+- **Admin:** `admin` / `admin123`
+- **User:** `user` / `user123`
 
 ---
 
-## 🚀 Cara Menjalankan
+## 🧭 Alur Penggunaan
 
-**Persyaratan:** Python 3.8 atau lebih baru, serta library [`inquirer`](https://pypi.org/project/inquirer/) dan [`prettytable`](https://pypi.org/project/prettytable/).
-
-```bash
-# 1. Clone repositori
-git clone https://github.com/sallssb/APD-Sistem-Penjualan-Makanan.git
-cd APD-Sistem-Penjualan-Makanan
-
-# 2. (Opsional) buat virtual environment
-python -m venv venv
-venv\Scripts\activate          # Windows
-source venv/bin/activate       # macOS / Linux
-
-# 3. Pasang library
-pip install -r requirements.txt
-
-# 4. Jalankan
-python main.py
-```
-
-> 💡 Jalankan di terminal sungguhan (CMD, PowerShell, Terminal, atau terminal VS Code). Pilihan menu memakai tombol panah ↑ ↓ lalu Enter.
-
-**Akun demo**
-
-| Peran | Username | Password |
-|-------|----------|----------|
-| Admin | `admin` | `admin123` |
-| User | `user` | `user123` |
+    Start
+      └── Menu Awal (Login / Keluar)
+            ├── Login Berhasil sebagai Admin
+            │     └── Lihat / Tambah / Ubah / Hapus / Cari Menu / Laporan Penjualan
+            └── Login Berhasil sebagai User
+                  └── Lihat / Cari Menu / Pesan & Bayar (Keranjang → Pembayaran → Struk)
 
 ---
 
-## 🧭 Panduan Penggunaan
+## 🧠 Penerapan Konsep Pemrograman
 
-**Sebagai User: memesan makanan**
-1. Login memakai akun `user`.
-2. Pilih **Pesan & Bayar**, lalu **Tambah pesanan** dan pilih menu serta jumlah porsi.
-3. Ubah jumlah atau batalkan satu menu kalau perlu. Ajakan diskon muncul kalau belanja hampir mencapai batas diskon.
-4. Pilih **Lanjut ke pembayaran**, tentukan tipe pesanan dan metode bayar.
-5. Konfirmasi, lalu struk tercetak dan stok otomatis berkurang.
-
-**Sebagai Admin: mengelola menu dan melihat laporan**
-1. Login memakai akun `admin`.
-2. Gunakan **Tambah Menu**, **Ubah Menu**, atau **Hapus Menu** untuk mengatur daftar menu.
-3. Buka **Laporan Penjualan** untuk melihat ringkasan, riwayat, menu terlaris, dan stok.
-
-**Alur program**
-
-```
-Selamat Datang
-   └── Login
-        ├── User  → Lihat / Cari Menu / Pesan & Bayar → Keranjang → Pembayaran → Struk
-        └── Admin → Lihat / Tambah / Ubah / Hapus / Cari Menu / Laporan Penjualan
-```
-
----
-
-## 🧠 Konsep Python yang Diterapkan
-
-| Konsep | Penerapan |
-|--------|-----------|
-| Variabel dan tipe data | `int` (harga, stok), `float` (persen diskon, rata-rata belanja), `str` (nama menu), `bool` (hasil `proses_bayar`) |
-| Operator | Aritmatika (subtotal, diskon, kembalian), perbandingan, logika, assignment |
-| Percabangan | `if / elif / else` di seluruh modul |
-| Perulangan | `for` dan `while` (loop menu, penjumlahan transaksi, sorting) |
-| String | `.strip()`, `.lower()`, `.title()`, `.replace()`, `.center()`, f-string |
-| List | `riwayat_transaksi`, hasil pencarian |
-| Tuple | `daftar_kategori`, `aturan_diskon`, `metode_bayar` |
-| Dictionary | `daftar_menu`, `akun`, `keranjang` |
-| Set | cek nama menu kembar, pilihan uang tunai, menu yang belum laku |
-| Struktur bertingkat | `daftar_menu` (dict berisi dict) dan `riwayat_transaksi` (list berisi dict berisi list dict) |
-| Function | Puluhan fungsi dengan parameter dan `return` |
-| Searching | `cari_kata_kunci` di `data_menu.py` |
-| Sorting | `urutkan_data` di `data_menu.py` |
-| Error handling | `try / except` di `jalankan_aman`, validasi di `minta_angka` dan `minta_teks` |
-
----
+- **Tipe Data & Operator:** `int`, `float`, `str`, `bool`; operator aritmatika, perbandingan, logika, dan penugasan.
+- **Struktur Kontrol:** `if / elif / else`, perulangan `for` dan `while`.
+- **Struktur Data:** `list`, `tuple`, `dict`, `set`, serta struktur bertingkat (`daftar_menu` berupa `dict` bersarang dan `riwayat_transaksi` berupa `list` berisi `dict` item).
+- **Modularisasi & Algoritma:** fungsi dengan parameter dan nilai balik (`return`), *linear search* (`cari_kata_kunci`), *selection sort* (`urutkan_data`), validasi input, dan penanganan eksepsi (`try-except`).
