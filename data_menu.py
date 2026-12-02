@@ -284,7 +284,7 @@ def urutkan_menu(daftar_menu):
         return
 
     kunci = pilih_menu("Diurutkan berdasarkan apa?", [
-        ("Alfabet (nama)", "nama"),
+        ("Alfabet"),
         ("Harga", "harga"),
         ("Stok", "stok"),
     ], "Batal")

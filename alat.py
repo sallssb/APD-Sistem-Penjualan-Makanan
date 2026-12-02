@@ -127,6 +127,7 @@ def pilih_menu(pertanyaan, pilihan, label_kembali="Kembali"):
     # pilihan : daftar teks, atau daftar (label, nilai).
     # Hasilnya nilai dari pilihan yang dipilih. Kalau pilih '<< kembali' atau
     # tekan Ctrl+C, hasilnya None.
+    print("")
     daftar = [p if isinstance(p, tuple) else (p, p) for p in pilihan]
     daftar.append((f"<< {label_kembali}", None))
     try:

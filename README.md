@@ -5,11 +5,10 @@ Proyek pengganti UAS Algoritma dan Pemrograman Dasar (Python, aplikasi terminal)
 Dosen pengampu: Rosmasari, S.Kom., M.T
 
 Aplikasi untuk mengelola menu warung makan dan mencatat penjualan: tambah, lihat,
-ubah, hapus, cari, dan urutkan menu, lalu proses pesanan sampai struk dan laporan.
+ubah, hapus, cari, dan urutkan menu, lalu proses pesanan sampai dengan struk beserta laporan penjualannya.
 
-## Cara menjalankan
-
-1. Pastikan Python 3.8 atau lebih baru sudah terpasang (cek: `python --version`).
+# Cara menjalankan
+1. Pastikan Python 3.8 atau yanglebih baru sudah terpasang (cek: `python --version`).
 2. Buka terminal / Command Prompt di dalam folder proyek ini.
 3. Install library yang dibutuhkan (cukup sekali):
 
@@ -17,25 +16,25 @@ ubah, hapus, cari, dan urutkan menu, lalu proses pesanan sampai struk dan lapora
    pip install -r requirements.txt
    ```
 
-   Isinya `inquirer` (menu pilihan pakai tombol panah) dan `prettytable` (tabel).
+   Berisikan library `inquirer` (menu pilihan menggunakan tombol panah) dan `prettytable` (tabel).
 4. Jalankan:
 
    ```
    python main.py
    ```
 
-Kalau di komputer Kakak perintahnya `python3`, pakai `python3 main.py`.
+Jika perintahnya adalah `python3`, maka gunakan `python3 main.py`.
 
-## Akun untuk login
+# Akun untuk login
 
 | Username | Password | Peran |
 |----------|----------|-------|
-| admin    | admin046 | Admin |
-| user     | user046  | User  |
+| admin    | admin123 | Admin |
+| user     | user123  | User  |
 
-Login boleh salah sampai 3 kali.
+Batas kesalahan dalam menginput saat login hanya boleh sampai dengan 3 kali.
 
-## Fitur per peran
+# Fitur per peran
 
 | Fitur | Admin | User |
 |-------|:-----:|:----:|
@@ -46,24 +45,23 @@ Login boleh salah sampai 3 kali.
 | Pesan & bayar (keranjang, diskon, kembalian, struk) | - | ya |
 | Laporan penjualan (ringkasan, riwayat, terlaris, stok) | ya | - |
 
-## Cara pakai singkat
+# Cara menggunakan fitur secara singkat
 
-- Menu dipilih pakai **tombol panah atas/bawah**, lalu Enter. Pilihan paling bawah (`<< Kembali` / `<< Batal`) untuk kembali.
-- Saat mengisi data, ketik **batal** (atau tekan Ctrl+C) kalau mau berhenti.
-- Jalankan di terminal biasa (Command Prompt, PowerShell, Terminal). Kalau menu panah tidak jalan di terminal bawaan editor tertentu, buka terminal terpisah.
-- Angka boleh ditulis `15000`, `15.000`, atau `Rp 15.000`.
-- Diskon otomatis: belanja minimal Rp 50.000 dapat 5%, minimal Rp 100.000 dapat 10%.
-- Stok menipis kalau sisa 5 porsi atau kurang.
+- Menu dipilih dengan menekan tombol panah atas/bawah, lalu kemudian menekan tombol Enter untuk mengkonfirmasi. Pilihan (`<< Kembali` / `<< Batal`) di bagian paling bawah digunakan untuk kembali.
+- Saat mengisi data, ketik *batal* (atau tekan *Ctrl+C*) jika ingin berhenti.
+- Jalankan di terminal biasa (Command Prompt, PowerShell, Terminal). Jika menu panah tidak dapat dijalankan di terminal bawaan editor tertentu, buka di terminal yang terpisah.
+- Angka boleh ditulis dengan `15000`, `15.000`, atau `Rp 15.000`.
+- Terdapat diskon otomatis, yaitu: diskon 5% dengan syarat transaksi minimal Rp 50.000, dan diskon 10% dengan syarat transaksi minimal Rp 100.000.
+- Status stok akan berubah menjadi *menipis* jika hanya tersisa 5 porsi atau kurang.
 
-## Alur contoh (supaya gampang dites)
+# Alur contoh
 
-1. Login sebagai `user`, pilih **Pesan & Bayar**, tambah beberapa menu, lanjut ke pembayaran.
-2. Logout, login sebagai `admin`, buka **Laporan Penjualan** untuk melihat hasilnya.
+1. Login sebagai `user`, pilih *Pesan & Bayar*, tambah beberapa menu, kemudian lanjut ke pembayaran.
+2. Logout, login sebagai `admin`, buka *Laporan Penjualan* untuk melihat hasilnya.
 
-> Catatan: data disimpan di memori, jadi hilang saat program ditutup. Menu awal
-> dibuat ulang setiap program dijalankan.
+> Catatan: Data hanya tersimpan di memori, jadi akan hilang saat program ditutup. Dan menu awal dibuat ulang setiap program dijalankan.
 
-## Susunan file
+# Susunan file
 
 | File | Isi |
 |------|-----|
@@ -74,7 +72,7 @@ Login boleh salah sampai 3 kali.
 | `transaksi.py` | Pesanan, diskon, pembayaran, struk |
 | `laporan.py` | Laporan penjualan |
 
-## Konsep Python yang dipakai
+# Konsep Python yang digunakan
 
 - Variabel & tipe data: `int` (harga, stok), `float` (persen diskon, rata-rata), `str`, `bool`
 - Percabangan `if / elif / else`, perulangan `for` dan `while`
