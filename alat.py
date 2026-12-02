@@ -244,12 +244,16 @@ def cek_tidak_kosong(nama_isian="Isian ini"):
 
 def cek_nama_baru(daftar_menu):
     def cek(teks):
+        teks = teks.strip()
         if len(teks) < 2:
             return "Nama menu minimal 2 huruf ya."
-        if len(teks) > 30:
-            return "Nama menu kepanjangan, maksimal 30 huruf."
+        if len(teks) > 50:
+            return "Nama menu kepanjangan, maksimal 50 huruf."
         # set dipakai supaya pengecekan nama kembar tidak peduli huruf besar/kecil
-        nama_yang_ada = {info["nama"].lower() for info in daftar_menu.values()}
+        nama_yang_ada = {
+            info["nama"].lower()
+            for info in daftar_menu.values()
+        }
         if teks.lower() in nama_yang_ada:
             return "Nama menu ini sudah ada di daftar."
         return None
