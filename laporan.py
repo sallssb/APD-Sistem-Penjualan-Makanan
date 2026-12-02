@@ -1,11 +1,13 @@
+# laporan.py : laporan penjualan (ringkasan, riwayat, menu terlaris, stok)
 from alat import (
     tampilkan_judul, bersihkan_layar, cetak_tabel, format_rupiah,
     pilih_menu, tunggu_enter, pesan_info,
 )
-from data_menu import status_berwarna
+from data_menu import status_berwarna, urutkan_data
 
 
 def hitung_ringkasan(riwayat_transaksi):
+    # menjumlahkan pendapatan, diskon, dan porsi dari semua transaksi
     total_pendapatan = 0
     total_diskon = 0
     total_porsi = 0
@@ -15,6 +17,7 @@ def hitung_ringkasan(riwayat_transaksi):
         for item in trx["items"]:
             total_porsi += item["jumlah"]
 
+    # cek dulu supaya tidak terjadi pembagian dengan nol
     jumlah_transaksi = len(riwayat_transaksi)
     if jumlah_transaksi > 0:
         rata_rata_belanja = total_pendapatan / jumlah_transaksi
@@ -34,6 +37,7 @@ def hitung_ringkasan(riwayat_transaksi):
 
 
 def hitung_penjualan_per_menu(riwayat_transaksi):
+    # hasil : {nomor menu: {"nama", "jumlah" terjual, "omzet"}}
     hasil = {}
     for trx in riwayat_transaksi:
         for item in trx["items"]:
@@ -46,6 +50,7 @@ def hitung_penjualan_per_menu(riwayat_transaksi):
 
 
 def hitung_per_metode(riwayat_transaksi):
+    # hasil : {metode bayar: {"jumlah" transaksi, "total" uang}}
     hasil = {}
     for trx in riwayat_transaksi:
         if trx["metode"] not in hasil:
@@ -88,7 +93,8 @@ def tampilkan_riwayat(riwayat_transaksi):
 
 def tampilkan_terlaris(daftar_menu, riwayat_transaksi):
     per_menu = hitung_penjualan_per_menu(riwayat_transaksi)
-    urut = sorted(per_menu.items(), key=lambda pasangan: pasangan[1]["jumlah"], reverse=True)
+    # urutkan dari yang paling banyak terjual, pakai selection sort yang sama dengan menu
+    urut = urutkan_data(list(per_menu.items()), "jumlah", dari_besar=True)
     baris = []
     for peringkat, (kode, data) in enumerate(urut, start=1):
         baris.append([peringkat, kode, data["nama"], data["jumlah"],
@@ -96,6 +102,7 @@ def tampilkan_terlaris(daftar_menu, riwayat_transaksi):
     cetak_tabel("Menu Paling Laris", ["#", "No Menu", "Nama Menu", "Terjual", "Omzet"],
                 baris, kolom_kanan=("#", "No Menu", "Terjual", "Omzet"))
 
+    # selisih dua set: menu yang ada di daftar tapi belum pernah terjual
     belum_laku = set(daftar_menu.keys()) - set(per_menu.keys())
     if belum_laku:
         nama = ", ".join(daftar_menu[k]["nama"] for k in sorted(belum_laku))
@@ -129,6 +136,7 @@ def menu_laporan(daftar_menu, riwayat_transaksi):
         bersihkan_layar()
         tampilkan_judul("Laporan Penjualan")
         print()
+        # laporan stok tidak butuh transaksi, jadi tetap boleh dilihat walau belum ada penjualan
         if jenis != "stok" and not riwayat_transaksi:
             pesan_info("Belum ada transaksi, Kak. Sepi dulu nih.")
         elif jenis == "ringkasan":

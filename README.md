@@ -1,84 +1,99 @@
-[README.md](https://github.com/user-attachments/files/35654183/README.md)
-# Warung Makan Sanrio - Sistem Penjualan Makanan
+# 🍜 Warung Makan Sanrio
 
-Proyek pengganti UAS Algoritma dan Pemrograman Dasar (Python, aplikasi terminal).
-Dosen pengampu: Rosmasari, S.Kom., M.T
+Aplikasi sistem penjualan makanan berbasis terminal (CLI) menggunakan Python untuk **Proyek Tugas Akhir Pengganti UAS** mata kuliah **Algoritma dan Pemrograman Dasar**. Aplikasi memisahkan hak akses **User** (melihat, mencari, mengurutkan menu, memesan, menghitung diskon, dan mencetak struk) dan **Admin** (mengelola data menu CRUD serta melihat laporan penjualan).
 
-Aplikasi untuk mengelola menu warung makan dan mencatat penjualan: tambah, lihat,
-ubah, hapus, cari, dan urutkan menu, lalu proses pesanan sampai dengan struk beserta laporan penjualannya.
+---
 
-# Cara menjalankan
-1. Pastikan Python 3.8 atau yanglebih baru sudah terpasang (cek: `python --version`).
-2. Buka terminal / Command Prompt di dalam folder proyek ini.
-3. Install library yang dibutuhkan (cukup sekali):
+## 📋 Daftar Isi
+- [Fitur Utama](#-fitur-utama)
+- [Aturan Bisnis & Validasi](#-aturan-bisnis--validasi)
+- [Struktur Berkas](#-struktur-berkas)
+- [Instalasi & Menjalankan](#-instalasi--menjalankan)
+- [Alur Penggunaan](#-alur-penggunaan)
+- [Penerapan Konsep Pemrograman](#-penerapan-konsep-pemrograman)
 
-   ```
-   pip install -r requirements.txt
-   ```
+---
 
-   Berisikan library `inquirer` (menu pilihan menggunakan tombol panah) dan `prettytable` (tabel).
-4. Jalankan:
+## ✨ Fitur Utama
 
-   ```
-   python main.py
-   ```
+| Fitur | User | Admin | Keterangan |
+|-------|:----:|:-----:|------------|
+| Lihat Daftar Menu | ✅ | ✅ | Menampilkan tabel menu, ringkasan stok, dan status warna |
+| Urutkan Menu | ✅ | ✅ | Berdasarkan nama (A–Z / Z–A), harga, atau stok (Selection Sort) |
+| Cari Menu | ✅ | ✅ | Berdasarkan nama menu atau nomor menu (Linear Search) |
+| Pesan & Bayar | ✅ | ❌ | Kelola keranjang, hitung diskon bertingkat, bayar, dan cetak struk |
+| Tambah Menu | ❌ | ✅ | Menambah item baru dengan validasi nama unik, harga, dan stok |
+| Ubah Menu | ❌ | ✅ | Mengubah nama, harga, stok (tambah/kurang/atur), atau kategori |
+| Hapus Menu | ❌ | ✅ | Menghapus item dengan konfirmasi ulang |
+| Laporan Penjualan | ❌ | ✅ | Ringkasan penjualan, per metode bayar, riwayat, terlaris, & stok |
 
-Jika perintahnya adalah `python3`, maka gunakan `python3 main.py`.
+---
 
-# Akun untuk login
+## ⚙️ Aturan Bisnis & Validasi
 
-| Username | Password | Peran |
-|----------|----------|-------|
-| admin    | admin123 | Admin |
-| user     | user123  | User  |
+1. **Diskon Otomatis (berdasarkan subtotal):**
+   - Subtotal `>= Rp 100.000` → diskon **10%**
+   - Subtotal `>= Rp 50.000` → diskon **5%**
+   - Di bawah `Rp 50.000` → **0%**
+2. **Status Stok:**
+   - `0` → **Habis** (merah di terminal interaktif)
+   - `1` s.d. `5` → **Menipis** (kuning)
+   - `> 5` → **Tersedia** (hijau)
+3. **Pembayaran & Transaksi:**
+   - Tipe pesanan: *Makan di tempat* atau *Bawa pulang*
+   - Metode bayar: *Tunai* (pilihan nominal cepat/uang pas atau input sendiri), *QRIS*, atau *Transfer* (bayar pas)
+   - ID transaksi otomatis berformat `TRX001`, `TRX002`, dst.
+4. **Keamanan & Validasi Input:**
+   - Maksimal **3 kali** percobaan login gagal.
+   - Nama menu 2–30 karakter dan tidak duplikat (*case-insensitive*); harga minimal `Rp 1`; stok minimal `0`.
+   - Ketik `batal` atau tekan `Ctrl+C` untuk membatalkan input; pengecekan ulang ketersediaan stok sebelum transaksi diproses; pembungkusan error tak terduga melalui `jalankan_aman`.
 
-Batas kesalahan dalam menginput saat login hanya boleh sampai dengan 3 kali.
+---
 
-# Fitur per peran
+## 📁 Struktur Berkas
 
-| Fitur | Admin | User |
-|-------|:-----:|:----:|
-| Lihat daftar menu | ya | ya |
-| Tambah / ubah / hapus menu | ya | - |
-| Cari menu (nama/kode, huruf awal, kategori, harga, status stok) | ya | ya |
-| Urutkan menu (kode, nama, kategori, harga, stok; naik / turun) | ya | ya |
-| Pesan & bayar (keranjang, diskon, kembalian, struk) | - | ya |
-| Laporan penjualan (ringkasan, riwayat, terlaris, stok) | ya | - |
+    APD-Sistem-Penjualan-Makanan/
+    ├── main.py          # Titik masuk, autentikasi login, pembagian menu peran, loop utama
+    ├── alat.py          # Utilitas tampilan, warna ANSI, format angka/rupiah, input & validasi
+    ├── data_menu.py     # Data awal, operasi CRUD menu, pencarian (searching), pengurutan (sorting)
+    ├── transaksi.py       # Keranjang belanja, perhitungan diskon, pembayaran, pencetakan struk
+    ├── laporan.py         # Rekapitulasi penjualan, riwayat transaksi, menu terlaris, laporan stok
+    ├── requirements.txt # Dependensi library pihak ketiga
+    └── README.md        # Dokumentasi proyek
 
-# Cara menggunakan fitur secara singkat
+---
 
-- Menu dipilih dengan menekan tombol panah atas/bawah, lalu kemudian menekan tombol Enter untuk mengkonfirmasi. Pilihan (`<< Kembali` / `<< Batal`) di bagian paling bawah digunakan untuk kembali.
-- Saat mengisi data, ketik *batal* (atau tekan *Ctrl+C*) jika ingin berhenti.
-- Jalankan di terminal biasa (Command Prompt, PowerShell, Terminal). Jika menu panah tidak dapat dijalankan di terminal bawaan editor tertentu, buka di terminal yang terpisah.
-- Angka boleh ditulis dengan `15000`, `15.000`, atau `Rp 15.000`.
-- Terdapat diskon otomatis, yaitu: diskon 5% dengan syarat transaksi minimal Rp 50.000, dan diskon 10% dengan syarat transaksi minimal Rp 100.000.
-- Status stok akan berubah menjadi *menipis* jika hanya tersisa 5 porsi atau kurang.
+## 🚀 Instalasi & Menjalankan
 
-# Alur contoh
+**Prasyarat:** Python 3.8+ serta pustaka `inquirer` dan `prettytable`.
 
-1. Login sebagai `user`, pilih *Pesan & Bayar*, tambah beberapa menu, kemudian lanjut ke pembayaran.
-2. Logout, login sebagai `admin`, buka *Laporan Penjualan* untuk melihat hasilnya.
+    git clone https://github.com/sallssb/APD-Sistem-Penjualan-Makanan.git
+    cd APD-Sistem-Penjualan-Makanan
+    pip install -r requirements.txt
+    python main.py
 
-> Catatan: Data hanya tersimpan di memori, jadi akan hilang saat program ditutup. Dan menu awal dibuat ulang setiap program dijalankan.
+> Jalankan langsung pada terminal interaktif (seperti Terminal VS Code, PowerShell, CMD, atau terminal OS) agar navigasi menu `inquirer` berjalan normal.
 
-# Susunan file
+**Akun Uji Coba:**
+- **Admin:** `admin` / `admin123`
+- **User:** `user` / `user123`
 
-| File | Isi |
-|------|-----|
-| `main.py` | Program utama: login, menu Admin / User |
-| `alat.py` | Alat bantu: warna, tabel (prettytable), menu dan input (inquirer), cek isian |
-| `requirements.txt` | Daftar library yang perlu di-install |
-| `data_menu.py` | Kelola menu: tambah, lihat, ubah, hapus, cari, urutkan |
-| `transaksi.py` | Pesanan, diskon, pembayaran, struk |
-| `laporan.py` | Laporan penjualan |
+---
 
-# Konsep Python yang digunakan
+## 🧭 Alur Penggunaan
 
-- Variabel & tipe data: `int` (harga, stok), `float` (persen diskon, rata-rata), `str`, `bool`
-- Percabangan `if / elif / else`, perulangan `for` dan `while`
-- String (`title()`, `upper()`, `strip()`), list, tuple, dictionary, set
-- Dictionary bertingkat (`daftar_menu`) dan list berisi dictionary (`riwayat_transaksi`)
-- Fungsi (`def`, parameter, `return`)
-- Searching (5 cara cari) dan sorting (selection sort buatan sendiri)
-- Error handling: `try-except` dan validasi input
-- Library luar: `inquirer` dan `prettytable`; selain itu hanya modul bawaan Python (`os`, `sys`, `datetime`)
+    Start
+      └── Menu Awal (Login / Keluar)
+            ├── Login Berhasil sebagai Admin
+            │     └── Lihat / Tambah / Ubah / Hapus / Cari Menu / Laporan Penjualan
+            └── Login Berhasil sebagai User
+                  └── Lihat / Cari Menu / Pesan & Bayar (Keranjang → Pembayaran → Struk)
+
+---
+
+## 🧠 Penerapan Konsep Pemrograman
+
+- **Tipe Data & Operator:** `int`, `float`, `str`, `bool`; operator aritmatika, perbandingan, logika, dan penugasan.
+- **Struktur Kontrol:** `if / elif / else`, perulangan `for` dan `while`.
+- **Struktur Data:** `list`, `tuple`, `dict`, `set`, serta struktur bertingkat (`daftar_menu` berupa `dict` bersarang dan `riwayat_transaksi` berupa `list` berisi `dict` item).
+- **Modularisasi & Algoritma:** fungsi dengan parameter dan nilai balik (`return`), *linear search* (`cari_kata_kunci`), *selection sort* (`urutkan_data`), validasi input, dan penanganan eksepsi (`try-except`).
